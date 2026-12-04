@@ -1,0 +1,33 @@
+import type { HelpTip, HelpTipId } from './help.models';
+
+// BORRADOR: contenido provisional. Lo reemplaza el worker de contenido.
+export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
+  'notificador': { id: 'notificador', title: 'TODO notificador', body: 'TODO' },
+  'notificador-tipo': { id: 'notificador-tipo', title: 'TODO notificador-tipo', body: 'TODO' },
+  'notificador-estado': { id: 'notificador-estado', title: 'TODO notificador-estado', body: 'TODO' },
+  'notificador-ultima-senal': { id: 'notificador-ultima-senal', title: 'TODO notificador-ultima-senal', body: 'TODO' },
+  'notificador-correo-alias': { id: 'notificador-correo-alias', title: 'TODO notificador-correo-alias', body: 'TODO' },
+  'notificador-correo-filtro': { id: 'notificador-correo-filtro', title: 'TODO notificador-correo-filtro', body: 'TODO' },
+  'notificador-pin-soporte': { id: 'notificador-pin-soporte', title: 'TODO notificador-pin-soporte', body: 'TODO' },
+  'notificador-diagnostico': { id: 'notificador-diagnostico', title: 'TODO notificador-diagnostico', body: 'TODO' },
+  'cuenta-bancaria': { id: 'cuenta-bancaria', title: 'TODO cuenta-bancaria', body: 'TODO' },
+  'llave-breb': { id: 'llave-breb', title: 'TODO llave-breb', body: 'TODO' },
+  'cuenta-sedes': { id: 'cuenta-sedes', title: 'TODO cuenta-sedes', body: 'TODO' },
+  'sede': { id: 'sede', title: 'TODO sede', body: 'TODO' },
+  'empleado-rol': { id: 'empleado-rol', title: 'TODO empleado-rol', body: 'TODO' },
+  'empleado-apartados': { id: 'empleado-apartados', title: 'TODO empleado-apartados', body: 'TODO' },
+  'empleado-cuentas-visibles': { id: 'empleado-cuentas-visibles', title: 'TODO empleado-cuentas-visibles', body: 'TODO' },
+  'codigo-invitacion': { id: 'codigo-invitacion', title: 'TODO codigo-invitacion', body: 'TODO' },
+  'horario': { id: 'horario', title: 'TODO horario', body: 'TODO' },
+  'aviso-whatsapp': { id: 'aviso-whatsapp', title: 'TODO aviso-whatsapp', body: 'TODO' },
+  'nit-negocio': { id: 'nit-negocio', title: 'TODO nit-negocio', body: 'TODO' },
+  'panel-estados': { id: 'panel-estados', title: 'TODO panel-estados', body: 'TODO' },
+  'evento-banco': { id: 'evento-banco', title: 'TODO evento-banco', body: 'TODO' },
+  'comprobante': { id: 'comprobante', title: 'TODO comprobante', body: 'TODO' },
+  'evento-sin-comprobante': { id: 'evento-sin-comprobante', title: 'TODO evento-sin-comprobante', body: 'TODO' },
+  'comprobante-sin-respaldo': { id: 'comprobante-sin-respaldo', title: 'TODO comprobante-sin-respaldo', body: 'TODO' },
+  'duplicado': { id: 'duplicado', title: 'TODO duplicado', body: 'TODO' },
+  'validar-pago': { id: 'validar-pago', title: 'TODO validar-pago', body: 'TODO' },
+  'plan': { id: 'plan', title: 'TODO plan', body: 'TODO' },
+  'cuenta-de-cobro': { id: 'cuenta-de-cobro', title: 'TODO cuenta-de-cobro', body: 'TODO' },
+};
