@@ -4,9 +4,9 @@
     subtitle="Guías cortas para configurar YEP y entender lo que ves. Busca con tus palabras."
   >
     @if (standalone) {
-      <a slot="back" class="help-back" routerLink="/onboarding">
+      <a slot="back" class="help-back" [routerLink]="signedIn ? '/onboarding' : '/login'">
         <svg lucideArrowLeft aria-hidden="true"></svg>
-        Volver
+        {{ signedIn ? 'Volver' : 'Iniciar sesión' }}
       </a>
     }
   </yep-page-header>

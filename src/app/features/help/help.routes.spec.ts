@@ -34,3 +34,31 @@ describe('Rutas del Centro de ayuda sin negocio', () => {
     expect(TestBed.inject(Router).url).toBe(expected);
   });
 });
+
+/** Sin sesión (enlace desde YEP Notifyer): el Centro de ayuda es público, sin pasar por login. */
+describe('Rutas del Centro de ayuda sin sesión', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        {
+          provide: AuthSessionService,
+          useValue: {
+            isAuthenticated: () => false,
+            isInternalOpsUser: () => false,
+            ensureActiveBusiness: () => false,
+          },
+        },
+      ],
+    });
+  });
+
+  it.each([
+    ['/help/notificador-no-recibe', '/help/notificador-no-recibe'],
+    ['/ayuda/notificador-celular', '/help/notificador-celular'],
+  ])('%s abre %s', async (url, expected) => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    expect(TestBed.inject(Router).url).toBe(expected);
+  });
+});

@@ -55,14 +55,14 @@ function helpAliasRoutes(): Routes {
 }
 
 /**
- * Sesión iniciada pero sin negocio activo (cliente en el onboarding): el Centro de ayuda se
- * muestra sin shell. Equipo interno y clientes con negocio usan la versión con shell.
+ * El Centro de ayuda es público. Sin sesión (p. ej. un enlace desde YEP Notifyer) o con sesión
+ * pero sin negocio activo (onboarding) se muestra sin shell. Equipo interno y clientes con
+ * negocio usan la versión con shell.
  */
 const helpWithoutBusinessMatch: CanMatchFn = () => {
   const session = inject(AuthSessionService);
-  return (
-    session.isAuthenticated() && !session.isInternalOpsUser() && !session.ensureActiveBusiness()
-  );
+  if (!session.isAuthenticated()) return true;
+  return !session.isInternalOpsUser() && !session.ensureActiveBusiness();
 };
 
 export const routes: Routes = [

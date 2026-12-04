@@ -8,6 +8,7 @@ import { Input } from '../../../../shared/ui/input/input';
 import { PageHeader } from '../../../../shared/ui/page-header/page-header';
 import { State } from '../../../../shared/ui/state/state';
 import { HelpSupportCard } from '../../components/help-support-card/help-support-card';
+import { AuthSessionService } from '../../../../core/services/auth-session.service';
 import { HelpService } from '../../help.service';
 
 /**
@@ -37,6 +38,8 @@ export class HelpCenterPage {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly standalone = this.route.snapshot.data['standalone'] === true;
+  /** Sin sesión (enlace desde YEP Notifyer o compartido) el regreso es al login. */
+  protected readonly signedIn = inject(AuthSessionService).isAuthenticated();
   protected readonly groups = this.help.articlesByCategory();
   protected readonly query = signal<string>(this.route.snapshot.queryParamMap.get('q') ?? '');
   protected readonly searching = computed(() => this.query().trim().length > 0);
