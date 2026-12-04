@@ -1,0 +1,36 @@
+:host {
+  display: contents;
+}
+
+.step-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.optional {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  margin-inline-start: var(--space-2);
+}
+
+.step-status {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+
+  svg {
+    block-size: var(--icon-sm);
+    inline-size: var(--icon-sm);
+  }
+}
+
+.step-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.guide-link {
+  color: var(--color-primary-strong);
+  font-weight: var(--font-weight-semibold);
+}

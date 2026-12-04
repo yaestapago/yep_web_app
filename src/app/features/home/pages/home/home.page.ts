@@ -16,6 +16,7 @@ import {
   canAccessSubscription,
 } from '../../../../core/constants/business-section-access';
 import { AuthSessionService } from '../../../../core/services/auth-session.service';
+import { BillingStatusService } from '../../../../core/services/billing-status.service';
 import { SUPPORT_WHATSAPP_URL } from '../../../../shared/constants/legal.constants';
 import {
   Banner,
@@ -27,6 +28,7 @@ import {
   StatusChip,
 } from '../../../../shared/ui';
 import { AssistantChatService } from '../../../assistant/services/assistant-chat.service';
+import { SetupChecklist } from '../../../help/components/setup-checklist/setup-checklist';
 
 /** Acción propia de una novedad: enlace externo que se abre en otra pestaña. */
 interface NovedadAction {
@@ -96,6 +98,7 @@ const TODAY_FORMAT = new Intl.DateTimeFormat('es-CO', {
     Card,
     IconTile,
     PageHeader,
+    SetupChecklist,
     StatusChip,
   ],
   templateUrl: './home.page.html',
@@ -103,6 +106,7 @@ const TODAY_FORMAT = new Intl.DateTimeFormat('es-CO', {
 })
 export class HomePage {
   private readonly session = inject(AuthSessionService);
+  private readonly billing = inject(BillingStatusService);
   private readonly assistant = inject(AssistantChatService);
 
   /** El rol `support` no tiene a Zaira (ver `Shell.canShowAssistant`). */
@@ -113,6 +117,12 @@ export class HomePage {
   }
 
   readonly user = this.session.user;
+  // Consultar eventos de un negocio bloqueado activaría la redirección de cobro desde Inicio.
+  readonly checklistBusinessId = computed(() =>
+    this.billing.isExempt() || (this.billing.status() && !this.billing.isBlocked())
+      ? this.session.activeBusinessAccountId()
+      : null,
+  );
   readonly blogUrl = BLOG_URL;
 
   /** Fecha de hoy en texto largo ("Lunes, 12 de octubre") para el eyebrow del encabezado. */

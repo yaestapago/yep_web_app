@@ -5,6 +5,8 @@
     subtitle="Tu centro de información y accesos rápidos. Aquí verás anuncios, actividad reciente y atajos a lo que más usas."
   />
 
+  <app-setup-checklist [businessId]="checklistBusinessId()" />
+
   <yep-banner
     [eyebrow]="'Novedad · ' + featured.category"
     [title]="featured.title"

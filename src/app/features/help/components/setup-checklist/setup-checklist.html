@@ -1,0 +1,84 @@
+@if (visibleBusinessId(); as id) {
+  @let status = progress();
+  <yep-card
+    [title]="status?.complete ? 'Todo listo' : 'Primeros pasos'"
+    [subtitle]="status?.label ?? ''"
+    [padding]="status ? 'none' : 'md'"
+  >
+    @if (status?.complete) {
+      <svg slot="icon" lucideCircleCheck aria-hidden="true"></svg>
+    }
+    @if (status?.canDismiss) {
+      <yep-button slot="actions" variant="ghost" size="sm" (clicked)="dismiss()">
+        Ocultar
+      </yep-button>
+    }
+
+    @if (setup.isLoading()) {
+      <yep-state kind="loading" title="Cargando tus primeros pasos" [rows]="2" />
+    } @else if (setup.error()) {
+      <yep-state kind="error" title="No pudimos cargar tus primeros pasos">
+        <yep-button slot="action" variant="secondary" (clicked)="setup.reload()">
+          Reintentar
+        </yep-button>
+      </yep-state>
+    } @else if (status && !status.complete) {
+      <div class="yep-table-wrap">
+        <table yepTable density="compact" aria-label="Pasos para configurar tu negocio">
+          <thead>
+            <tr>
+              <th scope="col">Paso</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="actions">Configuración y ayuda</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (step of status.steps; track step.section) {
+              <tr>
+                <td>
+                  <span class="step-label">{{ step.label }}</span>
+                  @if (step.optional) {
+                    <span class="optional">Opcional</span>
+                  }
+                </td>
+                <td>
+                  <span class="step-status">
+                    @if (step.done) {
+                      <svg lucideCircleCheck aria-hidden="true"></svg>
+                    } @else {
+                      <svg lucideCircleDashed aria-hidden="true"></svg>
+                    }
+                    <yep-status-chip
+                      [tone]="step.done ? 'success' : 'warning'"
+                      [label]="step.done ? 'Hecho' : 'Pendiente'"
+                      [dot]="false"
+                    />
+                  </span>
+                </td>
+                <td class="actions">
+                  <div class="step-actions">
+                    <a
+                      yepButton
+                      variant="secondary"
+                      size="sm"
+                      [routerLink]="['/businesses', id, step.section]"
+                    >
+                      {{ step.action }}
+                    </a>
+                    <a
+                      class="guide-link"
+                      [routerLink]="['/help', step.guide]"
+                      [attr.aria-label]="'¿Cómo se hace? ' + step.label"
+                    >
+                      ¿Cómo se hace?
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </yep-card>
+}
