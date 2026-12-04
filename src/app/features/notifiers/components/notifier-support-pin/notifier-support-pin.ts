@@ -12,6 +12,7 @@ import {
   NotifierSupportPinApiService,
   type NotifierSupportPinStatus,
 } from '../../services/notifier-support-pin-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 export const SUPPORT_PIN_PATTERN = /^\d{6,8}$/;
 
@@ -37,7 +38,8 @@ export function validateSupportPin(pin: string, confirm: string): SupportPinForm
  */
 @Component({
   selector: 'app-notifier-support-pin',
-  imports: [FormsModule, Alert, Button, Card, Input, State, StatusChip, LucideLock],
+  imports: [
+    HelpTip,FormsModule, Alert, Button, Card, Input, State, StatusChip, LucideLock],
   templateUrl: './notifier-support-pin.html',
   styleUrl: './notifier-support-pin.scss',
 })

@@ -1,0 +1,82 @@
+<section class="page help-page" [class.help-page--standalone]="standalone">
+  <yep-page-header
+    title="Centro de ayuda"
+    subtitle="Guías cortas para configurar YEP y entender lo que ves. Busca con tus palabras."
+  >
+    @if (standalone) {
+      <a slot="back" class="help-back" routerLink="/onboarding">
+        <svg lucideArrowLeft aria-hidden="true"></svg>
+        Volver
+      </a>
+    }
+  </yep-page-header>
+
+  <div class="help-search" role="search">
+    <yep-input
+      type="search"
+      label="Buscar en la ayuda"
+      placeholder="Ej.: notificador, llave Bre-B, horarios"
+      autocomplete="off"
+      data-cy="help-search"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event ?? '')"
+    />
+  </div>
+
+  <p class="help-sr-only" aria-live="polite">
+    @if (searching()) {
+      {{ results().length === 1 ? '1 guía encontrada' : results().length + ' guías encontradas' }}
+    }
+  </p>
+
+  @if (searching()) {
+    @if (results().length > 0) {
+      <yep-card [title]="'Resultados para “' + query().trim() + '”'" padding="none">
+        <ul class="help-links">
+          @for (article of results(); track article.id) {
+            <li>
+              <a class="help-link" [routerLink]="['/help', article.id]" data-cy="help-result">
+                <span class="help-link__text">
+                  <span class="help-link__title">{{ article.title }}</span>
+                  <span class="help-link__summary">{{ article.summary }}</span>
+                  <span class="help-link__category">{{ categoryTitle(article.category) }}</span>
+                </span>
+                <svg lucideChevronRight aria-hidden="true"></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </yep-card>
+    } @else {
+      <yep-card>
+        <yep-state
+          kind="empty"
+          title="No encontramos guías con esas palabras"
+          description="Prueba con otra palabra (por ejemplo, el nombre de tu banco o de la pantalla) o escríbenos."
+        />
+      </yep-card>
+    }
+  } @else {
+    <div class="help-groups">
+      @for (group of groups; track group.category.id) {
+        <yep-card [title]="group.category.title" padding="none" [attr.id]="'ayuda-' + group.category.id">
+          <ul class="help-links">
+            @for (article of group.articles; track article.id) {
+              <li>
+                <a class="help-link" [routerLink]="['/help', article.id]">
+                  <span class="help-link__text">
+                    <span class="help-link__title">{{ article.title }}</span>
+                    <span class="help-link__summary">{{ article.summary }}</span>
+                  </span>
+                  <svg lucideChevronRight aria-hidden="true"></svg>
+                </a>
+              </li>
+            }
+          </ul>
+        </yep-card>
+      }
+    </div>
+  }
+
+  <app-help-support-card />
+</section>

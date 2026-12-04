@@ -1,0 +1,58 @@
+@if (resolved(); as content) {
+  <span class="yep-help-tip__wrap" (keydown)="onKeydown($event)" (focusout)="onFocusOut($event)">
+    <button
+      #trigger
+      class="yep-help-tip__trigger"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? panelId : null"
+      [attr.aria-label]="ariaLabel()"
+      [title]="ariaLabel()"
+      data-cy="help-tip"
+      (click)="toggle($event)"
+    >
+      <svg lucideInfo aria-hidden="true"></svg>
+    </button>
+
+    @if (open()) {
+      <div
+        #panel
+        class="yep-help-tip__panel"
+        role="dialog"
+        tabindex="-1"
+        [id]="panelId"
+        [attr.aria-labelledby]="titleId"
+        (click)="onPanelClick($event)"
+      >
+        <div class="yep-help-tip__head">
+          <p class="yep-help-tip__title" [id]="titleId">{{ title() }}</p>
+          <button
+            class="yep-help-tip__close"
+            type="button"
+            aria-label="Cerrar"
+            title="Cerrar"
+            (click)="hide(true)"
+          >
+            <svg lucideX aria-hidden="true"></svg>
+          </button>
+        </div>
+        <p class="yep-help-tip__body">
+          <!-- En una línea: un salto aquí sería un espacio antes de la puntuación. -->
+          @for (part of bodyParts(); track $index) {@if (part.strong) {<strong>{{ part.text }}</strong>} @else {<span>{{ part.text }}</span>}}
+        </p>
+        @if (content.article) {
+          <a
+            class="yep-help-tip__link"
+            [routerLink]="['/help', content.article]"
+            data-cy="help-tip-article"
+            (click)="hide(false)"
+          >
+            Ver guía completa
+            <svg lucideArrowRight aria-hidden="true"></svg>
+          </a>
+        }
+      </div>
+    }
+  </span>
+}

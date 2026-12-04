@@ -1,4 +1,6 @@
-<div class="yep-description-item__label">{{ label() }}</div>
+<div class="yep-description-item__label">
+  {{ label() }}<ng-content select="[slot=help]"></ng-content>
+</div>
 
 <div class="yep-description-item__body">
   <div class="yep-description-item__value-row">

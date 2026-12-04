@@ -1,5 +1,6 @@
 <!-- Validación -->
 <yep-card-section title="Validación">
+  <yep-help-tip slot="help" id="validar-pago" />
   @if (hasDuplicateReceipt()) {
     <yep-alert class="supports-alert" variant="error">
       Uno de los comprobantes de esta transacción coincide con el de otra transacción
@@ -14,6 +15,7 @@
 
 <!-- Soportes relacionados: eventos bancarios + comprobante + confirmaciones -->
 <yep-card-section title="Soportes relacionados">
+  <yep-help-tip slot="help" id="comprobante" />
   @if (loadingSupports()) {
     <div class="inline-state">
       <svg class="spin" lucideLoaderCircle aria-hidden="true"></svg> Cargando evidencias…

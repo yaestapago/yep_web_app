@@ -52,7 +52,9 @@
           <thead>
             <tr>
               <th scope="col">Persona</th>
-              <th scope="col">Rol</th>
+              <th scope="col">
+                <span class="label-with-help">Rol <yep-help-tip id="empleado-rol" /></span>
+              </th>
               <th scope="col">Sede</th>
               <th scope="col" class="actions" aria-label="Acciones"></th>
             </tr>
@@ -166,7 +168,10 @@
 
   <div class="qr-panel">
     <div class="qr-panel__body">
-      <span class="info-label">Código QR de registro</span>
+      <span class="info-label label-with-help">
+        Código QR de registro
+        <yep-help-tip id="codigo-invitacion" />
+      </span>
       <span class="info-hint">
         Pídele a tu empleado que escanee este código QR y complete el proceso de registro para
         pertenecer al negocio {{ businessName() }}.
@@ -253,7 +258,10 @@
       </div>
 
       <div class="access-group-list">
-        <h3 class="access-heading">Cuentas bancarias</h3>
+        <div class="label-with-help">
+          <h3 class="access-heading">Cuentas bancarias</h3>
+          <yep-help-tip id="empleado-cuentas-visibles" />
+        </div>
 
         @if (selectableBankAccounts().length === 0) {
           <p class="section-subtitle">
@@ -386,7 +394,10 @@
       </div>
 
       <div class="access-group-list">
-        <h3 class="access-heading">Apartados</h3>
+        <div class="label-with-help">
+          <h3 class="access-heading">Apartados</h3>
+          <yep-help-tip id="empleado-apartados" />
+        </div>
 
         <div>
           <yep-check-group

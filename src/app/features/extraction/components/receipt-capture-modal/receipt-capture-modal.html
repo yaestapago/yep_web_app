@@ -20,6 +20,10 @@
 
     @if (step() === 'capture') {
       <div class="capture-stage">
+        <p class="capture-help">
+          <span>Sube el pantallazo que te mandó tu cliente.</span>
+          <yep-help-tip id="validar-pago" />
+        </p>
         <yep-file-drop
           [accept]="accept"
           buttonLabel="Adjuntar archivo"

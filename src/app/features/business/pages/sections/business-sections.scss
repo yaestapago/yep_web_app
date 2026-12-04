@@ -29,6 +29,22 @@
   margin: 0;
 }
 
+/* Título de sección + ícono (i) de ayuda (`yep-help-tip`). */
+.section-title-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+/* Etiqueta de campo, encabezado de columna o texto + ícono (i), en línea. */
+.label-with-help {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
 .section-subtitle {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);

@@ -41,6 +41,7 @@ import { StatusChip } from '../../../../shared/ui/status-chip/status-chip';
 import { Table } from '../../../../shared/ui/table/table';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 const DIRECT_ACCOUNT_FILTER_PREFIX = 'direct-account:';
 
@@ -70,6 +71,7 @@ const DEFAULT_SECTION_ACCESS: SectionAccess = {
 @Component({
   selector: 'app-business-employees-section',
   imports: [
+    HelpTip,
     FormsModule,
     ReactiveFormsModule,
     RouterLink,

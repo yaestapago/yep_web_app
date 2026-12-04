@@ -7,6 +7,7 @@
 <div class="panel">
   <yep-page-header class="panel-bar" title="Panel de control" [eyebrow]="businessName()">
     <div slot="meta" class="panel-bar__meta">
+      <yep-help-tip id="panel-estados" />
       <yep-status-chip
         size="md"
         [tone]="streamConnected() ? 'live' : 'warning'"

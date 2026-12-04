@@ -117,6 +117,12 @@
         </div>
       }
 
+      <!-- Centro de ayuda: guías y textos de los íconos (i); visible para todos. -->
+      <a routerLink="/help" routerLinkActive="active" (click)="onNavigate()" title="Ayuda" data-cy="nav-help">
+        <svg lucideCircleQuestionMark aria-hidden="true"></svg>
+        <span>Ayuda</span>
+      </a>
+
       <!-- Administración: mismas condiciones de hoy; va al final para que lo del cliente quede arriba. -->
       @if (isInternalOpsUser() || isSuperUser()) {
         <div class="nav-section" role="group" aria-labelledby="sidebar-admin-label">

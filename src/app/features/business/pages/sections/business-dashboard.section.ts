@@ -89,6 +89,7 @@ import {
   defaultDashboardRange,
 } from '../../../../shared/ui/date-range-picker/date-range-picker';
 import { Alert, Kpi, PageHeader, StatusChip, type StatusChipTone } from '../../../../shared/ui';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 /** Tamaño de página (cursor) de cada tabla. */
 const EVENTS_PAGE_LIMIT = 50;
@@ -146,6 +147,7 @@ type KpiKey = 'totalAmount' | 'events' | 'received' | 'pending' | 'rejected';
 @Component({
   selector: 'app-business-dashboard-section',
   imports: [
+    HelpTip,
     CurrencyPipe,
     LucideChevronDown,
     LucideChevronLeft,

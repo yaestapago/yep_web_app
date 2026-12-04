@@ -38,10 +38,12 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { SubscriptionsApiService } from '../../../subscription/services/subscriptions-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 @Component({
   selector: 'app-business-accounts-section',
   imports: [
+    HelpTip,
     ReactiveFormsModule,
     RouterLink,
     Alert,

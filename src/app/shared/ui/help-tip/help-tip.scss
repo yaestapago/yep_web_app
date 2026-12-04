@@ -1,0 +1,165 @@
+// yep-help-tip · ícono (i) + popover de ayuda contextual.
+
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.yep-help-tip__wrap {
+  display: inline-flex;
+}
+
+/* ---------- Ícono: 16 px visibles, objetivo táctil de 40 px sin mover el layout ---------- */
+.yep-help-tip__trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.5rem;
+  justify-content: center;
+  margin: -0.25rem 0;
+  padding: 0;
+  position: relative;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+  width: 1.5rem;
+}
+
+.yep-help-tip__trigger::before {
+  content: '';
+  inset: -0.5rem;
+  position: absolute;
+}
+
+.yep-help-tip__trigger:hover,
+:host(.yep-help-tip--open) .yep-help-tip__trigger {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.yep-help-tip__trigger svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+/* ---------- Popover ---------- */
+.yep-help-tip__panel {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  display: grid;
+  gap: var(--space-2);
+  left: 0;
+  line-height: var(--line-height-body);
+  max-height: calc(100vh - 16px);
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  position: fixed;
+  text-align: left;
+  text-transform: none;
+  top: 0;
+  white-space: normal;
+  width: 20rem;
+  // Por encima de los modales (1000), igual que yep-menu y yep-select.
+  z-index: 1100;
+}
+
+.yep-help-tip__panel:focus {
+  outline: none;
+}
+
+.yep-help-tip__panel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.yep-help-tip__head {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.yep-help-tip__title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: var(--line-height-snug);
+  margin: var(--space-1) 0 0;
+}
+
+.yep-help-tip__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 1.75rem;
+  justify-content: center;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  width: 1.75rem;
+}
+
+.yep-help-tip__close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.yep-help-tip__close svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.yep-help-tip__body {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.yep-help-tip__body strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.yep-help-tip__link {
+  align-items: center;
+  color: var(--color-primary-strong);
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-1);
+  justify-self: start;
+  text-decoration: none;
+}
+
+.yep-help-tip__link:hover {
+  text-decoration: underline;
+}
+
+.yep-help-tip__link svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yep-help-tip__trigger {
+    transition: none;
+  }
+}

@@ -1,0 +1,156 @@
+// Centro de ayuda: buscador + una tarjeta por categoría con la lista de guías (P1, P2).
+
+:host {
+  display: block;
+}
+
+.help-page {
+  gap: var(--space-5);
+}
+
+.help-page > yep-page-header {
+  margin-block-end: 0;
+}
+
+/* Fuera del shell (onboarding): la página pone su propio relleno y ancho. */
+.help-page--standalone {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: calc(var(--content-max) + 2 * var(--page-pad-x));
+  padding: var(--space-7) var(--page-pad-x) var(--space-8);
+}
+
+.help-back {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  text-decoration: none;
+}
+
+.help-back:hover {
+  color: var(--color-text-primary);
+}
+
+.help-back svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.help-search {
+  max-width: 36rem;
+}
+
+.help-groups {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.help-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.help-links li + li .help-link,
+.help-links li:first-child .help-link {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.help-link {
+  align-items: center;
+  color: var(--color-text-primary);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  text-decoration: none;
+  transition: background-color var(--motion-fast);
+}
+
+.help-link:hover {
+  background: var(--color-surface-muted);
+}
+
+.help-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.help-link > svg {
+  color: var(--color-text-muted);
+  flex: 0 0 auto;
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.help-link__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.help-link__title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.help-link__summary {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+}
+
+.help-link__category {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.help-sr-only {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 768px) {
+  .help-link {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-link {
+    transition: none;
+  }
+}
+
+/* ---------- Guía (`/help/:articleId`, comparte esta hoja) ---------- */
+.help-article {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 44rem;
+}
+
+.help-article__section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.help-article__heading {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  margin: 0;
+}

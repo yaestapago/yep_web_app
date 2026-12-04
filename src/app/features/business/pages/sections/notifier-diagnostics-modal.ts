@@ -52,6 +52,7 @@ import {
 } from '../../../../shared/utils/sms-hidden';
 import { knownAppLabel } from '../../../notifiers/components/notifier-device-diagnostics/notifier-device-diagnostics';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 /** Qué ícono acompaña a un estado: siempre ícono + palabra, nunca solo color. */
 export type FlagKind = 'ok' | 'bad' | 'warn' | 'unknown';
@@ -392,6 +393,7 @@ export function summarizeTimeline(
 @Component({
   selector: 'app-notifier-diagnostics-modal',
   imports: [
+    HelpTip,
     DatePipe,
     Alert,
     AskZaira,

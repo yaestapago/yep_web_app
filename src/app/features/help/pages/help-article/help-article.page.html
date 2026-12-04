@@ -1,0 +1,61 @@
+<section class="page help-page" [class.help-page--standalone]="standalone">
+  @if (article(); as article) {
+    <yep-page-header [eyebrow]="categoryTitle()" [title]="article.title" [subtitle]="article.summary">
+      <a slot="back" class="help-back" routerLink="/help" data-cy="help-back">
+        <svg lucideArrowLeft aria-hidden="true"></svg>
+        Centro de ayuda
+      </a>
+    </yep-page-header>
+
+    <yep-card>
+      <article class="help-article">
+        @for (section of article.sections; track $index) {
+          <section class="help-article__section">
+            @if (section.heading) {
+              <h2 class="help-article__heading">{{ section.heading }}</h2>
+            }
+            <app-help-blocks [blocks]="section.blocks" [articleTitle]="article.title" />
+          </section>
+        }
+      </article>
+    </yep-card>
+
+    @if (related().length > 0) {
+      <yep-card title="Guías relacionadas" padding="none">
+        <ul class="help-links">
+          @for (item of related(); track item.id) {
+            <li>
+              <a class="help-link" [routerLink]="['/help', item.id]" data-cy="help-related">
+                <span class="help-link__text">
+                  <span class="help-link__title">{{ item.title }}</span>
+                  <span class="help-link__summary">{{ item.summary }}</span>
+                </span>
+                <svg lucideChevronRight aria-hidden="true"></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </yep-card>
+    }
+
+    <app-help-support-card [articleTitle]="article.title" />
+  } @else {
+    <yep-page-header title="Centro de ayuda">
+      <a slot="back" class="help-back" routerLink="/help">
+        <svg lucideArrowLeft aria-hidden="true"></svg>
+        Centro de ayuda
+      </a>
+    </yep-page-header>
+    <yep-card>
+      <yep-state
+        kind="empty"
+        title="No encontramos esta guía"
+        description="Puede que el enlace haya cambiado. Búscala en el Centro de ayuda."
+      >
+        <a slot="action" yepButton variant="secondary" size="sm" routerLink="/help">
+          Ir al Centro de ayuda
+        </a>
+      </yep-state>
+    </yep-card>
+  }
+</section>

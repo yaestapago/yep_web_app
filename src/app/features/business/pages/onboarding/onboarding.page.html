@@ -18,6 +18,28 @@
     <yep-alert variant="success">{{ success() }}</yep-alert>
   }
 
+  <!-- Video explicativo: si el archivo aún no está publicado, el bloque se oculta solo. -->
+  @if (explainerVisible()) {
+    <section class="explainer" aria-labelledby="onboarding-explainer-title" data-cy="onboarding-explainer">
+      <h2 class="explainer__title" id="onboarding-explainer-title">Mira cómo funciona YEP</h2>
+      <app-help-video
+        [src]="explainer.src"
+        [captions]="explainer.captions"
+        [poster]="explainer.poster"
+        label="Video: cómo funciona YEP"
+        (unavailable)="explainerVisible.set(false)"
+      />
+    </section>
+  }
+
+  <p class="help-hint">
+    <svg lucideCircleQuestionMark aria-hidden="true"></svg>
+    <span>
+      ¿Dudas?
+      <a routerLink="/help" data-cy="onboarding-help-link">Mira el Centro de ayuda</a>
+    </span>
+  </p>
+
   @if (hasPendingStaffAccess()) {
     <section class="onboarding-grid">
       <article class="action-panel pending-panel">

@@ -30,6 +30,7 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 import { NotificationRoutingApiService } from '../../../notifications-routing/services/notification-routing-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 interface EmployeeRoutingView {
   member: ApprovedMember;
@@ -39,6 +40,7 @@ interface EmployeeRoutingView {
 @Component({
   selector: 'app-business-notification-routing-section',
   imports: [
+    HelpTip,
     Alert,
     AskZaira,
     Avatar,

@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   LucideBuilding2,
   LucideCircleCheck,
+  LucideCircleQuestionMark,
   LucideLogOut,
   LucideRefreshCw,
 } from '@lucide/angular';
@@ -24,6 +25,7 @@ import { PhoneInput, type PhoneInputValue } from '../../../../shared/ui/phone-in
 import { businessNitError, normalizeBusinessNit } from '../../../../shared/utils/business-nit';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { AuthApiService } from '../../../auth/services/auth-api.service';
+import { HelpVideo } from '../../../help/components/help-video/help-video';
 import { DeleteAccountCard } from '../../../settings/components/delete-account-card/delete-account-card';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 
@@ -34,6 +36,9 @@ import { BusinessAccountsApiService } from '../../services/business-accounts-api
     ReactiveFormsModule,
     LucideBuilding2,
     LucideCircleCheck,
+    LucideCircleQuestionMark,
+    RouterLink,
+    HelpVideo,
     LucideLogOut,
     LucideRefreshCw,
     AddressLocationSelect,
@@ -65,6 +70,14 @@ export class OnboardingPage {
   readonly refreshingAccess = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+
+  /** Video explicativo (lo publica marketing en `public/assets/help/`). Si no carga, se oculta. */
+  readonly explainer = {
+    src: '/assets/help/yep-explicativo.mp4',
+    captions: '/assets/help/yep-explicativo.es.vtt',
+    poster: '/assets/help/yep-explicativo-poster.jpg',
+  } as const;
+  readonly explainerVisible = signal(true);
 
   /** Confirmación de cierre de sesión: esta página vive fuera del Shell. */
   readonly logoutModalOpen = signal(false);

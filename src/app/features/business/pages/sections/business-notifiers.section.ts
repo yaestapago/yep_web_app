@@ -78,6 +78,7 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 interface NotifierKindOption {
   value: NotifierKind;
@@ -121,6 +122,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-business-notifiers-section',
   imports: [
+    HelpTip,
     DatePipe,
     ReactiveFormsModule,
     Button,

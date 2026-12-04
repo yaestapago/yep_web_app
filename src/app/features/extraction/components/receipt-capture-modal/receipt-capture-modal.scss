@@ -213,3 +213,13 @@
     width: 56px;
   }
 }
+
+// Texto de apoyo + ícono (i) de "Validar pago".
+.capture-help {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1);
+  margin: 0;
+}

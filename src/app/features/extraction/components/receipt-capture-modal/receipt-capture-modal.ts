@@ -55,12 +55,14 @@ import {
   receiptFileProblem,
   receiptOcrErrorMessage,
 } from '../../utils/receipt-capture-errors';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 type CaptureStep = 'capture' | 'review';
 
 @Component({
   selector: 'app-receipt-capture-modal',
   imports: [
+    HelpTip,
     CurrencyPipe,
     PercentPipe,
     ReactiveFormsModule,

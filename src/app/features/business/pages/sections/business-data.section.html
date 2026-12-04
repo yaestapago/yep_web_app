@@ -26,11 +26,15 @@
       <yep-description-item label="Teléfono" [mono]="true">
         {{ account()?.phone || '—' }}
       </yep-description-item>
-      <yep-description-item label="NIT" [mono]="!!account()?.nit">{{ account()?.nit || '—' }}</yep-description-item>
+      <yep-description-item label="NIT" [mono]="!!account()?.nit">
+        <yep-help-tip slot="help" id="nit-negocio" />
+        {{ account()?.nit || '—' }}
+      </yep-description-item>
       <yep-description-item
         label="Cuentas de cobro a nombre de"
         hint="Titular de las cuentas de cobro de YEP para este negocio."
       >
+        <yep-help-tip slot="help" id="cuenta-de-cobro" />
         {{ invoiceRecipientLabel() }}
       </yep-description-item>
     </yep-description-list>
@@ -48,6 +52,7 @@
         [copy]="shareCode()"
         (copied)="copyCode()"
       >
+        <yep-help-tip slot="help" id="codigo-invitacion" />
         <span class="share-code">{{ shareCode() }}</span>
         @if (copied()) {
           <span class="copy-feedback" role="status">Copiado</span>

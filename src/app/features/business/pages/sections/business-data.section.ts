@@ -26,6 +26,7 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BillingCutoffCard } from '../../components/billing-cutoff-card/billing-cutoff-card';
 import { AdminBusinessesApiService } from '../../services/admin-businesses-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 type DeleteBusinessStep = 'password' | 'code';
 type OtpStatus = 'idle' | 'sending' | 'validating' | 'success' | 'error';
@@ -38,6 +39,7 @@ type OtpStatus = 'idle' | 'sending' | 'validating' | 'success' | 'error';
 @Component({
   selector: 'app-business-data-section',
   imports: [
+    HelpTip,
     ReactiveFormsModule,
     AddressLocationSelect,
     Alert,

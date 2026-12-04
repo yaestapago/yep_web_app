@@ -42,6 +42,7 @@ import {
   verificationLevelLabel,
 } from '../../../../shared/utils/transaction-status';
 import { TransactionsApiService } from '../../../transactions/services/transactions-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 /** Un soporte manual sintético (confirmación humana o dato completado). */
 interface ManualEntry {
@@ -77,6 +78,7 @@ const EVENT_SOURCE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-transaction-supports-panel',
   imports: [
+    HelpTip,
     CurrencyPipe,
     DatePipe,
     LucideBell,

@@ -10,7 +10,10 @@
     @if (title() || subtitle()) {
       <div class="yep-card__heading">
         @if (title()) {
-          <h2 class="yep-card__title" [id]="titleId">{{ title() }}</h2>
+          <div class="yep-card__title-row">
+            <h2 class="yep-card__title" [id]="titleId">{{ title() }}</h2>
+            <ng-content select="[slot=help]"></ng-content>
+          </div>
         }
         @if (subtitle()) {
           <p class="yep-card__subtitle">{{ subtitle() }}</p>
