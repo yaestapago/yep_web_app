@@ -21,19 +21,19 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'notificador-estado': {
     id: 'notificador-estado',
     title: 'Estado del notificador',
-    body: '**Escuchando** es lo ideal. **Con retraso** o **Fuera de línea**: el celular lleva un rato sin reportar; revisa que esté prendido y con internet. Si dice **En línea, sin…**, reporta pero no está leyendo avisos: abre YEP Notifyer y sigue su botón.',
+    body: '**En línea** indica que el dispositivo reportó hace poco y **Escuchando** que también está leyendo avisos. Por defecto, pasa a **Con retraso** tras 5 minutos sin señal y a **Fuera de línea** tras 15, según la configuración del equipo. Revisa la conexión y abre YEP Notifyer en el celular o revisa **Vínculo con Windows** si usas escritorio.',
     article: 'notificador-no-recibe',
   },
   'notificador-ultima-senal': {
     id: 'notificador-ultima-senal',
-    title: 'Último latido',
-    body: 'La última vez que el celular le reportó a YEP. Un celular sano reporta cada pocos minutos, aunque no te lleguen pagos. Si lleva mucho sin latido, revisa que esté prendido, con internet y con YEP Notifyer funcionando.',
+    title: 'Última señal',
+    body: 'Es la última vez que el dispositivo le reportó a YEP, incluso si no llegaron pagos. Si hace rato no reporta, revisa internet y abre YEP Notifyer, o revisa Windows y **Vínculo con Windows** si es de escritorio.',
     article: 'notificador-no-recibe',
   },
   'notificador-correo-alias': {
     id: 'notificador-correo-alias',
     title: 'Reenviar a',
-    body: 'Es la dirección de YEP para este notificador: tu Gmail u Outlook debe reenviarle los avisos del banco. Si eliminas el notificador y creas otro, esta dirección cambia.',
+    body: 'Copia la dirección completa que aparece en **Reenviar a**, incluido lo que viene después del signo +. Tu correo usa esa dirección para reenviar los avisos del banco a YEP. Si creas otro notificador, la dirección cambia.',
     article: 'notificador-correo',
   },
   'notificador-correo-filtro': {
@@ -52,6 +52,12 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
     title: 'Diagnóstico de escucha',
     body: 'Muestra lo último que reportó el celular: permisos, apps vigiladas y la prueba de escucha. Aquí solo se lee; los arreglos se hacen en YEP Notifyer, en **Diagnóstico de escucha**.',
     article: 'notificador-no-recibe',
+  },
+  'cuenta-directa': {
+    id: 'cuenta-directa',
+    title: 'Cuenta directa',
+    body: 'Deja marcada **Cuenta directa** para recibir los pagos que el banco avisa sin llave Bre-B.',
+    article: 'que-es-un-notificador',
   },
 
   // ─── Cuentas bancarias ──────────────────────────────────────────────────────
@@ -90,7 +96,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'empleado-apartados': {
     id: 'empleado-apartados',
     title: 'Apartados',
-    body: 'Qué pantallas ve este empleado. Uno nuevo trae apagada **Tabla de ingresos**: préndela para que vea los pagos. Ojo: **Informes** trae todos los pagos del negocio.',
+    body: 'Aquí eliges qué pantallas ve el empleado. Activa **Tabla de ingresos** para que vea los pagos que le asignaste. **Informes** incluye los movimientos del rango y la sede que elija, sin aplicar **Cuentas y llaves visibles**.',
     article: 'empleados-y-roles',
   },
   'empleado-cuentas-visibles': {
@@ -114,7 +120,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'aviso-whatsapp': {
     id: 'aviso-whatsapp',
     title: 'Alertas de WhatsApp',
-    body: 'Marca de qué cuentas recibe avisos cada persona; se guarda al marcar. La persona necesita su celular en su perfil, y cada pago gasta un aviso de tu cuota por cada persona que lo recibe.',
+    body: 'Marca las cuentas para cada persona que tenga celular en su perfil. Los pagos directos siguen llegando y el filtro se aplica a los pagos con llave: si hay llaves registradas, hoy queda al menos una incluida. Cada intento de aviso usa un cupo por número, y YEP usa tus recargas al agotar la cuota del mes.',
     article: 'avisos-whatsapp',
   },
   'nit-negocio': {
@@ -128,13 +134,25 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'panel-estados': {
     id: 'panel-estados',
     title: 'Estado del sistema',
-    body: '**En vivo** quiere decir que los pagos entran sin recargar. El estado del sistema dice si tus notificadores responden: **Operación normal**, **Con pendientes** (algo por revisar, como un notificador con retraso) o **Atención requerida** (algo necesita acción, como uno fuera de línea).',
+    body: '**Operación normal** indica que no hay novedades. **Con pendientes** avisa que hay algo por revisar, como un notificador con retraso o pagos por verificar. **Atención requerida** indica un problema, como un notificador fuera de línea o avisos que YEP no pudo procesar.',
     article: 'panel-de-control',
+  },
+  'panel-en-vivo': {
+    id: 'panel-en-vivo',
+    title: 'En vivo',
+    body: 'La lista de **Eventos de ingreso** se actualiza sola cuando llegan avisos. Si dice **Reconectando**, YEP está intentando volver a conectar.',
+    article: 'panel-de-control',
+  },
+  'reporte-sede': {
+    id: 'reporte-sede',
+    title: 'Sede del informe',
+    body: 'Para incluir todos los avisos del rango, también los que no tienen sede, deja **Todas las sedes**.',
+    article: 'reportes',
   },
   'evento-banco': {
     id: 'evento-banco',
     title: 'Avisos del banco',
-    body: 'Cada fila es un pago que tu banco avisó por correo, SMS o notificación, y que tu notificador le pasó a YEP. Toca una fila para ver el texto original del banco. La hora es cuándo llegó el aviso a YEP.',
+    body: 'Cada fila reúne los avisos que YEP pudo asociar a un pago o muestra un aviso pendiente de asociar. Abre la fila para ver el texto disponible. La hora indica cuándo llegó el aviso a YEP.',
     article: 'panel-de-control',
   },
   comprobante: {
@@ -164,7 +182,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'validar-pago': {
     id: 'validar-pago',
     title: 'Validar un pago',
-    body: 'Un pago se valida comparando el comprobante del cliente con el aviso de tu banco. La confianza dice cuánta evidencia lo respalda, no que la plata ya llegó. Para dejar registro, el dueño toca **Verificar** y lo confirma o lo rechaza.',
+    body: 'Compara el comprobante del cliente con el aviso de tu banco. La confianza indica cuánta evidencia respalda el pago. Si el dueño ve **Verificar**, puede confirmar o rechazar el pago y dejar registro.',
     article: 'validar-pago',
   },
 
@@ -174,6 +192,12 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
     title: 'Plan',
     body: 'Define cuántas sedes, usuarios, cuentas bancarias y avisos de WhatsApp al mes tienes. Ver los pagos en el panel no tiene límite en ningún plan.',
     article: 'suscripcion',
+  },
+  'titular-de-cobro': {
+    id: 'titular-de-cobro',
+    title: 'Titular de las cuentas de cobro',
+    body: 'Elige a nombre de quién salen las próximas cuentas de cobro de YEP, un propietario o tu negocio con su NIT. El cambio aplica a las cuentas que se emitan después de guardarlo.',
+    article: 'cuentas-de-cobro',
   },
   'cuenta-de-cobro': {
     id: 'cuenta-de-cobro',

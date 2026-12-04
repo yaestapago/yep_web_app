@@ -10,6 +10,7 @@ import {
 import type { Notifier } from '../../../../shared/models/notifier.models';
 import { AskZaira } from '../../../assistant/components/ask-zaira/ask-zaira';
 import type { DashboardAlert } from '../../../../shared/models/dashboard-summary.models';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 import {
   Alert,
   ButtonLink,
@@ -52,6 +53,7 @@ export interface NotifierStatusRow {
     Alert,
     AskZaira,
     Card,
+    HelpTip,
     IconTile,
     Modal,
     State,

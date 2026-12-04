@@ -14,15 +14,15 @@
 
   <p class="section-subtitle">
     Estos valores solo aplican a este notificador. Los campos no personalizados
-    heredan la configuración global de flota. El cambio se aplicará en el próximo
-    latido, sin volver a emparejar.
+    heredan la configuración global de flota. El cambio se aplicará cuando el dispositivo envíe
+    la próxima señal, sin volver a emparejar.
   </p>
 
   <form [formGroup]="form" (ngSubmit)="save()" id="runtime-config-form" class="form-grid">
     <yep-input
       formControlName="heartbeatIntervalSeconds"
       type="number"
-      label="Heartbeat (segundos)"
+      label="Intervalo entre señales (segundos)"
       [hint]="'Cada cuánto reporta el dispositivo. Más alto = menos datos. Entre ' + limits.heartbeat.min + ' y ' + limits.heartbeat.max + '.'"
       [error]="fieldError('heartbeatIntervalSeconds', 'segundos')"
     />
@@ -45,7 +45,7 @@
 
     <div class="field full-field">
       <span class="section-subtitle runtime-config__summary">
-        Ventana "en línea" (según el latido):
+        Ventana "en línea" (según la última señal):
         <strong>{{ onlineWindowSeconds() ?? '—' }} s</strong>
         · configVersion: <code>{{ configVersion() }}</code>
         @if (isCustomized()) {

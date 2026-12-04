@@ -15,15 +15,17 @@
         [preset]="preset()"
         (rangeChange)="onRangeChange($event)"
       />
-      <yep-select
-        class="report-filters__location"
-        label="Sede"
-        size="sm"
-        [options]="locationOptions()"
-        [ngModel]="locationId()"
-        [ngModelOptions]="{ standalone: true }"
-        (ngModelChange)="onLocationChange($event)"
-      />
+      <div class="report-filters__location">
+        <yep-select
+          label="Sede"
+          size="sm"
+          [options]="locationOptions()"
+          [ngModel]="locationId()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onLocationChange($event)"
+        />
+        <yep-help-tip id="reporte-sede" />
+      </div>
     </div>
 
     <div slot="footer" class="reports-actions">

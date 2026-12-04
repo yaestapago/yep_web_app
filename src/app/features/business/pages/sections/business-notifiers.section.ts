@@ -595,7 +595,7 @@ export class BusinessNotifiersSection implements OnInit {
     this.notifiers.update((notifiers) =>
       notifiers.map((current) => (current.id === updated.id ? updated : current)),
     );
-    this.success.set('Guardado. Los dispositivos lo aplicarán en el próximo latido.');
+    this.success.set('Guardado. El cambio se aplicará la próxima vez que los dispositivos envíen una señal.');
     this.now.set(Date.now());
     this.closeConfig();
   }

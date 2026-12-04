@@ -121,7 +121,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'p',
-            text: 'Normalmente un pago aparece en menos de un minuto. Si tu banco manda el aviso tarde, YEP también se entera tarde.',
+            text: 'El pago aparece cuando YEP recibe el aviso de tu banco. Prueba con un pago nuevo.',
           },
         ],
       },
@@ -197,7 +197,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: 'Con todo a la mano, más o menos media hora. En Gmail, además, el equipo de YEP aprueba tu dirección de reenvío, sin un tiempo fijo. En Outlook y Hotmail no hay esa espera.',
+            text: 'El tiempo depende de cómo recibas los avisos del banco. Si usas Gmail, cuenta con la espera para que el equipo de YEP apruebe tu dirección de reenvío.',
           },
         ],
       },
@@ -462,7 +462,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             items: [
               '**Correo remitente**: tu correo, el que recibe los avisos del banco.',
               '**De:** las direcciones del banco. Salen en la tarjeta del notificador y van en tus filtros o reglas.',
-              '**Reenviar a**: la dirección de YEP para ese notificador. Termina en +código@gmail.com.',
+              '**Reenviar a**: copia la dirección completa que ves en la tarjeta, incluido lo que viene después del signo +.',
             ],
           },
         ],
@@ -491,7 +491,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: 'Ahora haz que tu correo reenvíe solo los avisos del banco a tu dirección **Reenviar a**. Sigue la guía de tu correo: **Reenvío desde Gmail** o **Reenvío desde Outlook, Hotmail y otros correos**.',
+            text: 'Ahora haz que tu correo reenvíe solo los avisos del banco a tu dirección **Reenviar a**. Sigue la guía que corresponda, [Reenvío desde Gmail](/help/correo-gmail) o [Reenvío desde Outlook, Hotmail y otros correos](/help/correo-outlook).',
           },
           {
             kind: 'tip',
@@ -508,7 +508,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: 'Pide que te manden un pago pequeño. Debe aparecer solo en **Panel de control** → **Eventos de ingreso**, normalmente en menos de un minuto. Reenviar a mano un correo viejo no prueba tus filtros.',
+            text: 'Pide que te manden un pago pequeño. Cuando YEP reciba el aviso reenviado, el pago aparecerá en **Panel de control** → **Eventos de ingreso**. Usa un pago nuevo para probar tus filtros.',
           },
           {
             kind: 'warning',
@@ -644,7 +644,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'Ponle el nombre que quieras, por ejemplo Bancolombia 1.',
               'En **Agregar una condición** elige **De** y pega una sola dirección **De:** del banco.',
               'En **Agregar una acción** baja hasta **Distribución** y elige **Reenviar a**. Pega tu dirección **Reenviar a** de YEP; no elijas un contacto sugerido.',
-              'Toca **Guardar**. Deja **Detener el procesamiento de más reglas** como viene.',
+              'Si quieres que Outlook aplique tus otras reglas al mismo correo, desmarca **Detener el procesamiento de más reglas**. Toca **Guardar**.',
               'Repite con cada dirección **De:** de la tarjeta: una regla por dirección.',
             ],
           },
@@ -659,7 +659,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'No uses **Reenvío e IMAP**: reenviaría todo tu correo a YEP. Se hace en **Reglas**.',
               'No uses **Reenviar como datos adjuntos**: YEP lee el texto del correo.',
               'No metas varias direcciones en una regla con **Agregar otra condición**: Outlook exige que se cumplan todas y la regla no funcionaría.',
-              'Si tienes otras reglas que mueven los correos del banco, sube las de YEP con las flechas.',
+              'Si otra regla que coincide con el aviso detiene el procesamiento, puedes poner la de YEP antes y dejarla seguir con las demás.',
             ],
           },
         ],
@@ -749,6 +749,19 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'Cada filtro o regla debe reenviar a tu dirección **Reenviar a** de hoy. Si recreaste el notificador, cambió.',
               'Mira si el correo del banco cayó en spam.',
               'Prueba a mano: reenvía a tu dirección **Reenviar a** el correo de un pago que no esté en el panel. Si aparece, YEP recibe bien y el problema está en tus filtros o reglas.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Qué dice el estado del dispositivo',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              '**En línea**: el dispositivo reportó hace poco. **Escuchando**: además está leyendo avisos.',
+              'Por defecto, **Con retraso** aparece tras 5 minutos sin señal y **Fuera de línea** tras 15. Los tiempos pueden variar según el equipo. **Con retraso** también puede indicar un problema de escucha en Android.',
+              'Si usas un notificador de escritorio, revisa la conexión de Windows y que **Vínculo con Windows** siga conectado al celular.',
             ],
           },
         ],
@@ -1002,7 +1015,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'tip',
-            text: '**Informes** trae todos los pagos del negocio, aunque le limites cuentas o llaves. Si no quieres que los vea, déjalo apagado.',
+            text: '**Informes** incluye los movimientos del rango y la sede que elija el empleado, sin aplicar **Cuentas y llaves visibles**. Actívalo si puede consultar esos movimientos.',
           },
           {
             kind: 'p',
@@ -1128,8 +1141,8 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              'Cada aviso gasta 1 de la cuota del mes **por cada persona** que lo recibe.',
-              'La cuota va por mes calendario. Si se acaba, los pagos siguen llegando al panel, solo que sin WhatsApp.',
+              'Cada intento de aviso gasta un cupo por cada número de WhatsApp distinto.',
+              'La cuota va por mes calendario. Al agotarla, YEP usa tus recargas. Si se acaba el saldo, sigues viendo los pagos en el panel.',
               'Puedes comprar más en **Más opciones** → **Suscripción** → **Solicitudes de cambio de plan** → **Comprar notificaciones WhatsApp**.',
             ],
           },
@@ -1143,7 +1156,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             items: [
               'Un empleado con turnos en **Horarios** solo recibe avisos durante su turno.',
               'Una cuenta nueva no entra sola: márcala.',
-              'Si un pago no trae llave, le llega a quien tenga marcada esa cuenta, aunque haya elegido otra llave.',
+              'Si eliges llaves, sigues recibiendo los pagos directos. La selección se aplica a los pagos con llave. Hoy la configuración de una cuenta con llaves incluye avisos de al menos una llave.',
               'Lo que un empleado recibe por WhatsApp y lo que ve en el panel se configuran por separado.',
               'Los avisos que no salieron (por cuota agotada o negocio bloqueado) no se reenvían después.',
             ],
@@ -1193,8 +1206,8 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             kind: 'list',
             items: [
               '**Números de arriba**: **Total capturado**, **Eventos detectados**, **Transacciones recibidas**, **Pendientes** y **Rechazadas**. Dependen del rango de fechas. Toca uno para ver su detalle.',
-              '**Eventos de ingreso**: un pago por fila, el más nuevo arriba. Toca una fila para ver el detalle y el texto original del banco.',
-              '**Estado del sistema**: si tus notificadores están funcionando.',
+              '**Eventos de ingreso**: cada fila reúne los avisos asociados a un pago o muestra un aviso pendiente de asociar. El más nuevo va arriba. Abre el detalle para ver el texto disponible.',
+              '**Estado del sistema**: si hay novedades en tus notificadores o en los avisos que recibe YEP.',
               '**Gráficas**: cuánto y cuándo te pagan.',
             ],
           },
@@ -1209,6 +1222,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'Ícono de sobre: llegó por correo. Ícono de celular: llegó por YEP Notifyer.',
               '**Confirmado por 2 fuentes**: dos notificadores avisaron el mismo pago. Cuenta una sola vez.',
               '**Hora**: cuándo llegó el aviso a YEP, no cuándo se hizo el pago.',
+              'Si YEP aún no pudo leer el monto, la fila aparece sin ese dato.',
               'La campana marca un pago nuevo que aún no abres.',
               '**Por revisar**: YEP cree que es un pago, pero no supo a qué cuenta entró o no pudo leer bien el aviso. Míralo en tu banco y, si se repite, escríbele al soporte de YEP.',
             ],
@@ -1222,8 +1236,8 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             kind: 'list',
             items: [
               '**Operación normal**: sin novedades.',
-              '**Con pendientes**: hay una novedad amarilla, por ejemplo un notificador con retraso.',
-              '**Atención requerida**: hay una novedad roja, por ejemplo un notificador fuera de línea.',
+              '**Con pendientes**: hay algo por revisar, como un notificador con retraso o pagos por verificar.',
+              '**Atención requerida**: hay algo que necesita acción, como un notificador fuera de línea o avisos que YEP no pudo procesar.',
             ],
           },
           {
@@ -1232,7 +1246,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'warning',
-            text: 'El panel muestra lo que el banco avisó; no ve tu saldo. **Pendiente** no quiere decir que falte la plata: quiere decir que nadie lo ha confirmado a mano, y es lo normal.',
+            text: 'El panel muestra lo que el banco avisó. **Pendientes** incluye pagos por verificar o a los que les faltan datos. Si tienes dudas sobre un pago, compruébalo en tu banco.',
           },
           {
             kind: 'p',
@@ -1295,14 +1309,14 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             kind: 'steps',
             items: [
               'Toca la fila del pago.',
-              'Toca **Verificar**.',
+              'Toca **Verificar** si el botón está disponible.',
               'Elige **Confirmar pago** o **Rechazar**. Queda registrado quién y cuándo.',
             ],
           },
           {
             kind: 'list',
             items: [
-              '**Verificar** solo sale cuando el aviso ya tiene un pago creado y nadie lo ha confirmado o rechazado.',
+              'El dueño ve **Verificar** si el aviso ya está asociado a un pago, YEP aún no lo considera pagado y el estado permite revisarlo.',
               'Confirmar no le pregunta al banco: solo deja registro de que alguien revisó.',
               'Rechazar no devuelve plata y no baja **Total capturado**.',
               'No hay botón para deshacer. Si te equivocas, escríbele al soporte de YEP con el monto y la hora.',
@@ -1347,9 +1361,9 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              'Un mismo pago puede llegar por varios notificadores. YEP los une en una sola fila (**Confirmado por 2 fuentes**) y lo cuenta una vez.',
-              'Los une si coinciden el monto, la cuenta y la hora. No es perfecto: si el banco escribe distinto el nombre o la hora, el mismo pago puede salir dos veces.',
-              'Al revés, dos pagos iguales muy seguidos y sin referencia pueden verse como uno.',
+              'Si YEP reconoce avisos del mismo pago, los reúne en una fila y suma el monto una sola vez. Si llegaron de dos notificadores, verás **Confirmado por 2 fuentes**.',
+              'Además del monto, la cuenta y la hora, YEP tiene en cuenta datos como la referencia y el remitente cuando están disponibles.',
+              'Si dos avisos quedan en filas distintas, compáralos con tu banco para saber si corresponden al mismo pago.',
             ],
           },
         ],
@@ -1384,7 +1398,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'p',
-            text: 'Si algo no cuadra, revisa esto: **Total capturado** también suma pagos rechazados o por revisar, un aviso repetido suma dos veces y un pago sin aviso no aparece.',
+            text: 'Si algo no cuadra, recuerda que **Total capturado** también puede sumar montos de avisos por revisar o de pagos rechazados. Compara las filas con tu extracto para identificar avisos que falten o que representen el mismo pago.',
           },
           {
             kind: 'warning',
@@ -1421,7 +1435,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             items: [
               'Ve a Negocio → **Informes**.',
               'Elige el **Rango**. Por defecto es **Hoy**.',
-              'En **Sede** deja **Todas las sedes**: con una sede elegida pueden quedar por fuera avisos sin sede, como casi todos los de correo.',
+              'Elige una **Sede** para ver sus movimientos. Para incluir también los avisos sin sede, deja **Todas las sedes**.',
               'Toca **Generar PDF** o **Generar CSV**. Se descarga solo.',
             ],
           },
@@ -1446,11 +1460,11 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              'Cada pago cuenta en el día del pago, no en el día en que llegó el aviso.',
-              '**Pagadas** solo cuenta lo que alguien confirmó a mano. En 0 no quiere decir que la plata no entró.',
-              'La columna **Estado** es la del aviso, no la del pago.',
+              'El informe usa la hora de transferencia cuando viene en el aviso. Si falta, usa la hora en que llegó a YEP.',
+              '**Pagadas** son las transacciones que YEP puede considerar pagadas, por ejemplo, las confirmadas por el dueño o verificadas por el banco.',
+              'La columna **Estado** muestra el estado del aviso. Si no hay avisos para el rango y la sede, los movimientos muestran las transacciones registradas y su estado.',
               'El informe se calcula cada vez que lo generas: un aviso que llega tarde puede cambiar un día pasado.',
-              'Un empleado solo puede generar informes si el dueño le prende **Informes**, y el informe trae todos los pagos del negocio.',
+              'El dueño puede habilitar **Informes** para un empleado. El archivo incluye los movimientos del rango y la sede que elija, sin aplicar **Cuentas y llaves visibles**.',
               'Con el negocio bloqueado por falta de pago, **Informes** no está disponible.',
             ],
           },
@@ -1503,14 +1517,14 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             kind: 'steps',
             items: [
               'Ve a **Más opciones** → **Suscripción** → **Planes disponibles**.',
-              'En el plan que quieras toca **Solicitar cambio** (si la prueba sigue activa) o **Elegir este plan**.',
-              'Elige el ciclo, **Mensual** o **Anual** (pagas 10 meses y recibes 12), y toca **Enviar solicitud**.',
-              'Se genera tu cuenta de cobro. Págala y repórtala en **Cuentas de cobro**.',
+              'Para **Basic**, **Medium** o **Pro**, toca **Solicitar cambio** o **Elegir este plan** si terminó tu prueba. Para **Pro+**, toca **Contáctanos** para cotizarlo.',
+              'Elige el ciclo, **Mensual** o **Anual**, y toca **Enviar solicitud**. La pantalla muestra el precio del ciclo que elijas.',
+              'Si la solicitud genera una cuenta de cobro, págala y repórtala en **Cuentas de cobro**.',
             ],
           },
           {
             kind: 'p',
-            text: 'El plan se activa cuando el equipo de YEP confirma tu pago. El ciclo cuenta desde el día en que eliges el plan, así que conviene elegirlo cuando ya vayas a pagar.',
+            text: 'Al contratar o reactivar, se genera el cobro del ciclo y el plan se activa al confirmar tu pago. Si ya tienes un plan, bajar de precio se agenda para el siguiente ciclo. Al subir de plan, puede generarse un cobro por los días que quedan del ciclo actual.',
           },
         ],
       },
@@ -1523,7 +1537,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'p',
-            text: 'Para calcular los WhatsApp: cada pago gasta un aviso por cada persona que lo recibe. Con 30 pagos al día avisados a 2 personas, son unos 1.800 al mes.',
+            text: 'Cada intento de aviso de WhatsApp usa un cupo por número. Con 30 pagos al día y un intento para cada uno de 2 números, son unos 1.800 al mes. Si se agota la cuota, YEP usa tus recargas.',
           },
           {
             kind: 'tip',
@@ -1575,13 +1589,13 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         ],
       },
       {
-        heading: 'Cuándo llega',
+        heading: 'Cuándo se emite',
         blocks: [
           {
             kind: 'list',
             items: [
               'La primera, al elegir tu plan.',
-              'Las siguientes, **5 días antes** de tu fecha de corte, por WhatsApp y por correo. También la ves en **Cuentas de cobro**.',
+              'Las siguientes se emiten **5 días antes** de tu fecha de corte. Consúltalas en **Cuentas de cobro**. YEP puede avisarte por WhatsApp o correo.',
             ],
           },
         ],

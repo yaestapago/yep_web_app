@@ -663,7 +663,7 @@ export class BankAdminPage {
           );
           this.success.set(
             editingCode
-              ? 'Cambios guardados. Los dispositivos se actualizarán en el próximo latido.'
+              ? 'Cambios guardados. Los dispositivos se actualizarán cuando envíen la próxima señal.'
               : 'Banco creado.',
           );
           // Master-detail: el editor sigue abierto mostrando el banco guardado.

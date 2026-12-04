@@ -344,7 +344,7 @@ export function summarizeTimeline(
     const start = end - TIMELINE_BUCKET_MS;
     const state = states[index];
     const count = counts[index];
-    const latidos = count === 1 ? '1 latido' : `${count} latidos`;
+    const latidos = count === 1 ? '1 señal' : `${count} señales`;
     segments.push({
       start: new Date(start).toISOString(),
       end: new Date(end).toISOString(),

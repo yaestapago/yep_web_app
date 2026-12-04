@@ -50,6 +50,7 @@ export type HelpTipId =
   | 'notificador-correo-filtro'
   | 'notificador-pin-soporte'
   | 'notificador-diagnostico'
+  | 'cuenta-directa'
   // Cuentas bancarias
   | 'cuenta-bancaria'
   | 'llave-breb'
@@ -65,6 +66,8 @@ export type HelpTipId =
   | 'nit-negocio'
   // Día a día
   | 'panel-estados'
+  | 'panel-en-vivo'
+  | 'reporte-sede'
   | 'evento-banco'
   | 'comprobante'
   | 'evento-sin-comprobante'
@@ -73,9 +76,10 @@ export type HelpTipId =
   | 'validar-pago'
   // Cuenta
   | 'plan'
+  | 'titular-de-cobro'
   | 'cuenta-de-cobro';
 
-/** Bloque de contenido de una guía. Texto plano; `**negrita**` permitido. */
+/** Texto plano con `**negrita**` y enlaces `[texto](/help/id-de-la-guía)`. */
 export type HelpBlock =
   | { kind: 'p'; text: string }
   | { kind: 'steps'; items: string[] }

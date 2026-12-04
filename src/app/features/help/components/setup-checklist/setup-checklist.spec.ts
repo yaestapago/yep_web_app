@@ -13,6 +13,14 @@ const BUSINESS_ID = 'checklist-business';
 const OTHER_BUSINESS_ID = 'other-checklist-business';
 const STORAGE_KEY = `yep:setup-checklist:dismissed:${BUSINESS_ID}`;
 const OTHER_STORAGE_KEY = `yep:setup-checklist:dismissed:${OTHER_BUSINESS_ID}`;
+const PAYMENT = {
+  sourceType: 'EMAIL_GMAIL',
+  status: 'processed',
+  linkedTransactionId: 'payment',
+  reportedBankAccountId: 'bank-account',
+  normalized: { amount: 48000 },
+  notifierId: 'email-notifier',
+};
 
 describe('SetupChecklist', () => {
   let fixture: ComponentFixture<SetupChecklist>;
@@ -87,10 +95,18 @@ describe('SetupChecklist', () => {
       requests?: object[];
       rules?: object[];
       events?: object[];
+      emailEvents?: object[];
     } = {},
   ): void {
     const business = `/business-accounts/${activeId()}`;
     get('/notifiers').flush({ notifiers: options.notifiers ?? [] });
+    if (options.emailEvents) {
+      const email = http.expectOne((request) => request.params.get('sourceType') === 'EMAIL_GMAIL');
+      expect(email.request.url).toMatch(/\/source-events$/);
+      expect(email.request.params.get('status')).toBe('processed');
+      expect(email.request.headers.get('x-business-account-id')).toBe(activeId());
+      email.flush({ sourceEvents: options.emailEvents });
+    }
     get(`${business}/locations`).flush({ locations: options.locations ?? [] });
     get(`${business}/bank-accounts`).flush({ bankAccounts: options.bankAccounts ?? [] });
     get(`${business}/members`).flush({ memberships: options.members ?? [] });
@@ -98,7 +114,8 @@ describe('SetupChecklist', () => {
     get('/notifications-routing').flush({ rules: options.rules ?? [] });
 
     const events = get('/source-events');
-    expect(events.request.params.get('limit')).toBe('1');
+    expect(events.request.params.get('limit')).toBe('100');
+    expect(events.request.params.get('status')).toBe('processed');
     expect(events.request.params.get('sourceTypes')).toBe(
       'NOTIFIER_APP,EMAIL_GMAIL,BANK_SMS,BANK_WEBHOOK',
     );
@@ -110,10 +127,10 @@ describe('SetupChecklist', () => {
     return {
       notifiers: [{ active: true, type: 'phone_app', lastSeenAt: new Date().toISOString() }],
       locations: [{ id: 'shop', isActive: true }],
-      bankAccounts: [{ isActive: true, locationIds: ['shop'] }],
-      members: [{ role: 'account_owner' }, { role: 'account_staff' }],
-      rules: [{ active: true, recipientPhone: '+573000000000' }],
-      events: [{ sourceType: 'EMAIL_GMAIL' }],
+      bankAccounts: [{ id: 'bank-account', bankId: 'bancolombia', isActive: true, locationIds: ['shop'] }],
+      members: [{ role: 'account_owner', cellphoneNumber: '+57 300 000 0000' }, { role: 'account_staff' }],
+      rules: [{ active: true, bankId: 'bancolombia', bankAccountIds: [], recipientPhone: '+573000000000' }],
+      events: [PAYMENT],
     };
   }
 
@@ -174,17 +191,67 @@ describe('SetupChecklist', () => {
   });
 
   it.each([
-    { alerts: [], expected: 'Hecho' },
-    { alerts: [{ type: 'gmail_credentials' }], expected: 'Pendiente' },
+    { emailEvents: [], expected: 'Por comprobar' },
+    { emailEvents: [{ ...PAYMENT, notifierId: 'otro-correo' }], expected: 'Por comprobar' },
+    { emailEvents: [{ ...PAYMENT, status: 'failed' }], expected: 'Por comprobar' },
+    { emailEvents: [PAYMENT], expected: 'Hecho' },
   ])(
-    'usa la salud del canal de Gmail para el notificador de correo ($expected)',
-    async ({ alerts, expected }) => {
+    'comprueba el reenvío con un ingreso válido del notificador activo ($expected)',
+    async ({ emailEvents, expected }) => {
       mount();
-      data({ notifiers: [{ active: true, type: 'email_gmail' }] });
-      get('/dashboard/summary').flush({ alerts });
+      data({
+        notifiers: [{ id: PAYMENT.notifierId, active: true, type: 'email_gmail' }],
+        emailEvents,
+      });
       await renderResult();
 
       expect(statuses()[0]).toBe(expected);
+      expect(statuses()[5]).toBe(expected === 'Hecho' ? 'Hecho' : 'Pendiente');
+      if (expected === 'Por comprobar') expect(view.textContent).toContain('Reenvío de correo');
+    },
+  );
+
+  it('exige un aviso procesado, enlazado y con cuenta y monto reconocidos', async () => {
+    mount();
+    data({
+      events: [
+        { ...PAYMENT, status: 'failed' },
+        { ...PAYMENT, status: 'processing' },
+        { ...PAYMENT, status: 'needs_review' },
+        { ...PAYMENT, linkedTransactionId: undefined },
+        { ...PAYMENT, reportedBankAccountId: undefined },
+        { ...PAYMENT, normalized: { amount: 0 } },
+      ],
+    });
+    await renderResult();
+    expect(statuses()[5]).toBe('Pendiente');
+  });
+
+  it('encuentra un pago válido aunque los avisos más recientes no tengan cuenta', async () => {
+    mount();
+    data({ events: [{ ...PAYMENT, reportedBankAccountId: undefined }, PAYMENT] });
+    await renderResult();
+    expect(statuses()[5]).toBe('Hecho');
+  });
+
+  it.each([
+    { bankAccountIds: ['inactive'], bankId: 'bancolombia', phone: '+573000000000', expected: 'Pendiente' },
+    { bankAccountIds: [], bankId: 'nequi', phone: '+573000000000', expected: 'Pendiente' },
+    { bankAccountIds: [], bankId: 'bancolombia', phone: '+573000000001', expected: 'Pendiente' },
+    { bankAccountIds: ['bank-account'], bankId: 'bancolombia', phone: '+573000000000', expected: 'Hecho' },
+  ])(
+    'exige que la regla cubra una cuenta activa y un teléfono de un miembro aprobado ($bankId, $phone, $expected)',
+    async ({ bankAccountIds, bankId, phone, expected }) => {
+      mount();
+      const complete = completedData();
+      data({
+        bankAccounts: [...complete.bankAccounts, { id: 'inactive', bankId: 'bancolombia', isActive: false }],
+        members: complete.members,
+        requests: [{ role: 'account_staff', cellphoneNumber: '+573000000001' }],
+        rules: [{ active: true, bankId, bankAccountIds, recipientPhone: phone }],
+      });
+      await renderResult();
+      expect(statuses()[4]).toBe(expected);
     },
   );
 
@@ -216,7 +283,8 @@ describe('SetupChecklist', () => {
 
   it('permite ocultarlo cuando solo queda la invitación opcional', async () => {
     mount();
-    data({ ...completedData(), members: [{ role: 'account_owner' }] });
+    const complete = completedData();
+    data({ ...complete, members: complete.members.filter((member) => member.role === 'account_owner') });
     await renderResult();
 
     expect(view.textContent).toContain('5 de 6');
@@ -239,7 +307,7 @@ describe('SetupChecklist', () => {
     expect(view.querySelector('yep-card')).toBeNull();
   });
 
-  it('no consulta el resumen de Gmail del nuevo negocio cuando llega una respuesta del anterior', () => {
+  it('no consulta correos del nuevo negocio cuando llega una respuesta del anterior', () => {
     mount();
     const notifiers = get('/notifiers');
     const pending = http.match(() => true);
@@ -248,7 +316,7 @@ describe('SetupChecklist', () => {
     membership.set({ businessAccountId: OTHER_BUSINESS_ID, role: 'account_staff' });
     fixture.componentRef.setInput('businessId', OTHER_BUSINESS_ID);
     notifiers.flush({ notifiers: [{ active: true, type: 'email_gmail' }] });
-    http.expectNone((request) => request.url.endsWith('/dashboard/summary'));
+    http.expectNone((request) => request.params.get('sourceType') === 'EMAIL_GMAIL');
 
     fixture.destroy();
     expect(pending.every((request) => request.cancelled)).toBe(true);

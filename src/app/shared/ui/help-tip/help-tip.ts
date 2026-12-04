@@ -19,11 +19,6 @@ import { helpPlainText, helpTextParts } from '../../utils/help-text';
 
 let nextHelpTipId = 0;
 
-/** Margen mínimo entre el popover y el borde de la ventana. */
-const VIEWPORT_MARGIN = 8;
-/** Separación entre el ícono y el popover. */
-const TRIGGER_GAP = 6;
-
 /**
  * Ícono (i) de ayuda contextual: abre un popover con el texto corto del catálogo de ayuda y,
  * si el tip tiene guía, el enlace "Ver guía completa" al Centro de ayuda.
@@ -91,9 +86,10 @@ export class HelpTip {
     }
     this.reposition();
   };
+  private readonly onViewportResize = () => this.reposition();
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.removeScrollListener());
+    inject(DestroyRef).onDestroy(() => this.removeViewportListeners());
   }
 
   get isOpen(): boolean {
@@ -106,6 +102,8 @@ export class HelpTip {
     }
     this.open.set(true);
     window.addEventListener('scroll', this.onScroll, true);
+    window.visualViewport?.addEventListener('scroll', this.onScroll);
+    window.visualViewport?.addEventListener('resize', this.onViewportResize);
     afterNextRender(
       () => {
         this.reposition();
@@ -119,7 +117,7 @@ export class HelpTip {
   hide(restoreFocus = false): void {
     if (this.open()) {
       this.open.set(false);
-      this.removeScrollListener();
+      this.removeViewportListeners();
     }
     if (restoreFocus) {
       this.trigger()?.nativeElement.focus();
@@ -162,34 +160,49 @@ export class HelpTip {
     }
   }
 
-  /** Coloca el popover bajo el ícono (o encima si no cabe) sin salirse de la ventana. */
+  /** Prefiere debajo, con límite de alto y desplazamiento en el lado disponible. */
   protected reposition(): void {
     const panel = this.panel()?.nativeElement;
     const trigger = this.trigger()?.nativeElement;
     if (!this.open() || !panel || !trigger) {
       return;
     }
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    const spacing = rootStyle.getPropertyValue('--space-2').trim();
+    const gap = parseFloat(spacing) * (spacing.endsWith('rem') ? parseFloat(rootStyle.fontSize) : 1) || 0;
+    const viewport = window.visualViewport;
+    const viewportLeft = viewport?.offsetLeft ?? 0;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const viewportWidth = viewport?.width ?? (root.clientWidth || window.innerWidth);
+    const viewportHeight = viewport?.height ?? (root.clientHeight || window.innerHeight);
+    const minLeft = viewportLeft + gap;
+    const minTop = viewportTop + gap;
+    const maxRight = viewportLeft + viewportWidth - gap;
+    const maxBottom = viewportTop + viewportHeight - gap;
+
     const anchor = trigger.getBoundingClientRect();
-    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    panel.style.maxWidth = `${Math.max(0, maxRight - minLeft)}px`;
     const width = panel.offsetWidth;
-    const height = panel.offsetHeight;
+    const naturalHeight = panel.scrollHeight + (panel.offsetHeight - panel.clientHeight);
+    const belowStart = Math.min(maxBottom, Math.max(minTop, anchor.bottom + gap));
+    const aboveEnd = Math.max(minTop, Math.min(maxBottom, anchor.top - gap));
+    const spaceBelow = Math.max(0, maxBottom - belowStart);
+    const spaceAbove = Math.max(0, aboveEnd - minTop);
+    const placeBelow = naturalHeight <= spaceBelow || spaceBelow >= spaceAbove;
+    const availableHeight = placeBelow ? spaceBelow : spaceAbove;
+    const top = placeBelow ? belowStart : aboveEnd - Math.min(availableHeight, naturalHeight);
+    const centeredLeft = anchor.left + (anchor.width - width) / 2;
+    const left = Math.max(minLeft, Math.min(centeredLeft, maxRight - width));
 
-    let left = anchor.left + anchor.width / 2 - width / 2;
-    left = Math.min(left, viewportWidth - width - VIEWPORT_MARGIN);
-    left = Math.max(left, VIEWPORT_MARGIN);
-
-    let top = anchor.bottom + TRIGGER_GAP;
-    const above = anchor.top - TRIGGER_GAP - height;
-    if (top + height > viewportHeight - VIEWPORT_MARGIN && above >= VIEWPORT_MARGIN) {
-      top = above;
-    }
-
-    panel.style.left = `${Math.round(left)}px`;
-    panel.style.top = `${Math.round(top)}px`;
+    panel.style.maxHeight = `${availableHeight}px`;
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
   }
 
-  private removeScrollListener(): void {
+  private removeViewportListeners(): void {
     window.removeEventListener('scroll', this.onScroll, true);
+    window.visualViewport?.removeEventListener('scroll', this.onScroll);
+    window.visualViewport?.removeEventListener('resize', this.onViewportResize);
   }
 }

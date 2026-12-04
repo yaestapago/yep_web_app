@@ -176,7 +176,7 @@ export class NotifierRuntimeConfigModal {
     const confirmed = await this.notifications.confirm({
       title: 'Restablecer a valores de flota',
       message:
-        'Este notificador volverá a usar las cadencias globales. Se aplicará en el próximo latido.',
+        'Este notificador volverá a usar las cadencias globales cuando envíe la próxima señal.',
       type: 'warning',
       confirmText: 'Restablecer',
     });

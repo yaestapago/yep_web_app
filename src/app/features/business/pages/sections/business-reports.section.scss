@@ -7,7 +7,15 @@
 }
 
 .report-filters__location {
+  align-items: end;
+  display: flex;
+  gap: var(--space-1);
   min-width: 250px;
+}
+
+.report-filters__location yep-select {
+  flex: 1;
+  min-width: 0;
 }
 
 .reports-actions {

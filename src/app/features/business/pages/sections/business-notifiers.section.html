@@ -6,7 +6,7 @@
         <yep-help-tip id="notificador" />
       </div>
       <p class="section-subtitle">
-        Estado de cada dispositivo según su último latido. Se actualiza solo cada
+        Estado de cada dispositivo según su última señal. Se actualiza solo cada
         {{ thresholds.refreshIntervalMs / 1000 }} s.
       </p>
     </div>
@@ -212,12 +212,12 @@
               <yep-description-item label="Dispositivo">
                 {{ deviceLabel(row.notifier) }}
               </yep-description-item>
-              <yep-description-item label="Último latido">
+              <yep-description-item label="Última señal">
                 <yep-help-tip slot="help" id="notificador-ultima-senal" />
                 @if (row.status.lastSeenAt) {
                   {{ relative(row.status) }} · {{ row.status.lastSeenAt | date: 'short' }}
                 } @else {
-                  <span class="notifier-card__muted">sin latido</span>
+                  <span class="notifier-card__muted">sin señal</span>
                 }
               </yep-description-item>
               <yep-description-item label="Estado">
@@ -397,12 +397,15 @@
               }
 
               @if (showKeys) {
-                <yep-check-option
-                  label="Cuenta directa"
-                  meta="Sin llave Bre-B"
-                  [checked]="isBreBKeySelected(directAccountFilterKey(account))"
-                  (checkedChange)="toggleBreBKey(directAccountFilterKey(account), $event)"
-                />
+                <div class="label-with-help">
+                  <yep-check-option
+                    label="Cuenta directa"
+                    meta="Sin llave Bre-B"
+                    [checked]="isBreBKeySelected(directAccountFilterKey(account))"
+                    (checkedChange)="toggleBreBKey(directAccountFilterKey(account), $event)"
+                  />
+                  <yep-help-tip id="cuenta-directa" />
+                </div>
 
                 @for (key of account.breBKeys; track key; let i = $index) {
                   <yep-check-option

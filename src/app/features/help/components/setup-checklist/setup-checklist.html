@@ -50,7 +50,7 @@
                     }
                     <yep-status-chip
                       [tone]="step.done ? 'success' : 'warning'"
-                      [label]="step.done ? 'Hecho' : 'Pendiente'"
+                      [label]="step.done ? 'Hecho' : step.pendingLabel"
                       [dot]="false"
                     />
                   </span>

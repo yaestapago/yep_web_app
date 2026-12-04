@@ -28,10 +28,18 @@ describe('Rutas del Centro de ayuda sin negocio', () => {
     ['/help/primeros-pasos', '/help/primeros-pasos'],
     ['/ayuda', '/help'],
     ['/ayuda/primeros-pasos', '/help/primeros-pasos'],
+    ['/ayuda?q=Bre-B&tag=a&tag=b#guias', '/help?q=Bre-B&tag=a&tag=b#guias'],
+    ['/ayuda/correo-gmail?q=Gmail#pasos', '/help/correo-gmail?q=Gmail#pasos'],
   ])('%s abre %s', async (url, expected) => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     expect(TestBed.inject(Router).url).toBe(expected);
+  });
+
+  it('precarga el buscador al abrir /ayuda?q=Bre-B', async () => {
+    const harness = await RouterTestingHarness.create('/ayuda?q=Bre-B#guias');
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('input')?.value).toBe('Bre-B');
   });
 });
 

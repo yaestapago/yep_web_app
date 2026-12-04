@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanMatchFn, Routes } from '@angular/router';
+import { CanMatchFn, RedirectFunction, Router, Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { businessManagementGuard } from './core/guards/business-management.guard';
@@ -48,9 +48,14 @@ function helpRoutes(standalone = false): Routes {
 
 /** `/ayuda` y `/ayuda/:articleId` → `/help…`. */
 function helpAliasRoutes(): Routes {
+  const redirectToHelp: RedirectFunction = ({ params, queryParams, fragment }) =>
+    inject(Router).createUrlTree(params['articleId'] ? ['/help', params['articleId']] : ['/help'], {
+      queryParams,
+      fragment: fragment ?? undefined,
+    });
   return [
-    { path: '', pathMatch: 'full', redirectTo: '/help' },
-    { path: ':articleId', redirectTo: (route) => `/help/${route.params['articleId']}` },
+    { path: '', pathMatch: 'full', redirectTo: redirectToHelp },
+    { path: ':articleId', redirectTo: redirectToHelp },
   ];
 }
 

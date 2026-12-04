@@ -234,7 +234,7 @@ describe('helpers del diagnóstico de escucha', () => {
       expect(byIndexFromNow(2).state).toBe('off');
       expect(byIndexFromNow(1).state).toBe('on');
       expect(byIndexFromNow(0).state).toBe('none');
-      expect(byIndexFromNow(2).title).toContain('Sin escuchar (1 latido)');
+      expect(byIndexFromNow(2).title).toContain('Sin escuchar (1 señal)');
       expect(byIndexFromNow(0).title).toContain('Sin datos');
 
       // Dos latidos en la misma cubeta, uno sin escuchar ⇒ off.
@@ -247,7 +247,7 @@ describe('helpers del diagnóstico de escucha', () => {
       );
       expect(mixed.segments[95].state).toBe('off');
       expect(mixed.segments[95].count).toBe(2);
-      expect(mixed.segments[95].title).toContain('(2 latidos)');
+      expect(mixed.segments[95].title).toContain('(2 señales)');
     });
 
     it('porcentaje, cortes y cambios se calculan sobre los latidos, con su hora exacta', () => {
@@ -751,7 +751,7 @@ describe('NotifierDiagnosticsModal', () => {
     expect(el(fixture).querySelector('[data-testid="diag-timeline"]')?.getAttribute('aria-label')).toBe(
       'Escuchando el 75 % del tiempo, 1 cortes',
     );
-    expect(text(fixture)).toContain('75 % escuchando · 1 corte · 4 latidos');
+    expect(text(fixture)).toContain('75 % escuchando · 1 corte · 4 señales');
     const changes = Array.from(
       el(fixture).querySelectorAll('[data-testid="diag-transitions"] li'),
     ).map((li) => (li.textContent ?? '').replace(/\s+/g, ' ').trim());
