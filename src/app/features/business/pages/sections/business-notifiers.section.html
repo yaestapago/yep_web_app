@@ -49,6 +49,23 @@
         [waitForMedia]="androidNotifierVideo.waitForMedia"
       />
     </div>
+    <!-- Tutoriales largos en Loom (pantalla real) para el reenvío del correo. -->
+    <p class="notifiers-loom" data-cy="notifiers-loom">
+      <span class="notifiers-loom__label">Tutoriales detallados del correo:</span>
+      @for (tutorial of emailLoomTutorials; track tutorial.url) {
+        <a
+          class="notifiers-loom__link"
+          [href]="tutorial.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="tutorial.label + ' (video en Loom, se abre en otra pestaña)'"
+        >
+          <svg lucideCirclePlay aria-hidden="true"></svg>
+          {{ tutorial.label }}
+          <svg lucideExternalLink class="notifiers-loom__external" aria-hidden="true"></svg>
+        </a>
+      }
+    </p>
     @if (canManage()) {
       <app-android-notifier-request />
     }

@@ -25,6 +25,46 @@
   display: none;
 }
 
+// Enlaces a los tutoriales largos de Loom (correo con Gmail y Outlook).
+.notifiers-loom {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.notifiers-loom__link {
+  align-items: center;
+  color: var(--color-primary-strong);
+  display: inline-flex;
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-1);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  svg {
+    block-size: var(--icon-sm);
+    flex: 0 0 auto;
+    inline-size: var(--icon-sm);
+  }
+}
+
+.notifiers-loom__external {
+  color: var(--color-text-muted);
+}
+
 /* ---------- Resumen: 4 KPI sobre el fondo, sin tarjeta contenedora ---------- */
 .notifiers-summary {
   display: grid;

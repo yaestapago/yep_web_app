@@ -14,7 +14,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   LucideActivity,
   LucideClipboardCheck,
+  LucideCirclePlay,
   LucideClipboardCopy,
+  LucideExternalLink,
   LucideLink,
   LucideMail,
   LucideMonitor,
@@ -81,7 +83,11 @@ import { BusinessAccountsApiService } from '../../services/business-accounts-api
 import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 import { AndroidNotifierRequest } from '../../../help/components/android-notifier-request/android-notifier-request';
 import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
-import { ANDROID_NOTIFIER_VIDEO, EMAIL_NOTIFIER_VIDEO } from '../../../help/content/help-videos';
+import {
+  ANDROID_NOTIFIER_VIDEO,
+  EMAIL_LOOM_TUTORIALS,
+  EMAIL_NOTIFIER_VIDEO,
+} from '../../../help/content/help-videos';
 
 interface NotifierKindOption {
   value: NotifierKind;
@@ -155,8 +161,10 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
     NotifierDeviceDiagnostics,
     NotifierSmsRelay,
     LucideActivity,
+    LucideCirclePlay,
     LucideClipboardCheck,
     LucideClipboardCopy,
+    LucideExternalLink,
     LucideLink,
     LucideMail,
     LucideMonitor,
@@ -173,6 +181,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
 export class BusinessNotifiersSection implements OnInit {
   protected readonly emailNotifierVideo = EMAIL_NOTIFIER_VIDEO;
   protected readonly androidNotifierVideo = ANDROID_NOTIFIER_VIDEO;
+  protected readonly emailLoomTutorials = EMAIL_LOOM_TUTORIALS;
   private readonly notifiersApi = inject(NotifiersApiService);
   private readonly businessApi = inject(BusinessAccountsApiService);
   private readonly banksApi = inject(BanksApiService);

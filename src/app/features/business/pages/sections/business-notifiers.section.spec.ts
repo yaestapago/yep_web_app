@@ -101,6 +101,26 @@ describe('BusinessNotifiersSection — tipo de notificador al crear', () => {
     ]);
   });
 
+  it('enlaza los tutoriales de Loom de Gmail y Outlook en otra pestaña', () => {
+    const { fixture } = setup([]);
+    fixture.detectChanges();
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
+        '[data-cy="notifiers-loom"] a',
+      ),
+    );
+
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Paso a paso con Gmail',
+      'Paso a paso con Outlook',
+    ]);
+    for (const link of links) {
+      expect(link.href).toMatch(/^https:\/\/www\.loom\.com\/share\/[0-9a-f]{32}$/);
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toContain('noopener');
+    }
+  });
+
   it('no cambia lo que la persona ya eligió', () => {
     const { component, fixture } = setup([], { bankAccounts: [account('bancolombia')], banks: [bancolombia] });
     component.openCreate();

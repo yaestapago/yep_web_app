@@ -46,3 +46,13 @@ export const ANDROID_NOTIFIER_VIDEO = helpVideo(
   'Cómo conectar un celular Android con YEP Notifyer',
   '1:02',
 );
+
+/**
+ * Tutoriales grabados en Loom, más largos y en pantalla real, para configurar el reenvío del
+ * correo. Son los mismos que comparte Zaira (`backend/src/assistant/knowledge/correo.ts`):
+ * si se regraban, se cambian en los dos lados.
+ */
+export const EMAIL_LOOM_TUTORIALS = [
+  { label: 'Paso a paso con Gmail', url: 'https://www.loom.com/share/c0b23012d8ba4f23908c0d678a10ea1c' },
+  { label: 'Paso a paso con Outlook', url: 'https://www.loom.com/share/6af518806353438ea342fced7f7eca40' },
+] as const;
