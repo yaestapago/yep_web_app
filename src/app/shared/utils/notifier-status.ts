@@ -66,7 +66,7 @@ const STATUS_LABELS: Record<NotifierStatusLevel, string> = {
 };
 
 /** Late (verde por heartbeat) pero el servicio que captura está muerto. */
-export const NOT_LISTENING_LABEL = 'En línea, sin escuchar';
+export const NOT_LISTENING_LABEL = 'En línea, sin recibir avisos';
 
 /**
  * Late y el servicio corre, pero Android desenlazó el servicio que lee
@@ -84,7 +84,7 @@ export const NOT_LISTENING_NO_ACCESS_LABEL = 'En línea, sin acceso a notificaci
 export const NOT_LISTENING_SMS_LABEL = 'En línea, sin acceso a los SMS';
 
 /** Verde de verdad: late Y captura. */
-export const LISTENING_LABEL = 'Escuchando';
+export const LISTENING_LABEL = 'Activo';
 
 export function notifierStatusLabel(level: NotifierStatusLevel): string {
   return STATUS_LABELS[level];

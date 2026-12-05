@@ -1,6 +1,6 @@
 <yep-modal
   [open]="open()"
-  title="Diagnóstico de escucha"
+  title="Diagnóstico del notificador"
   [subtitle]="subtitle()"
   size="lg"
   [loading]="loading()"
@@ -109,7 +109,7 @@
         </yep-card-section>
 
         <!-- 2. Apps vigiladas: YEP nunca nombra las apps personales del celular -->
-        <yep-card-section title="Apps vigiladas">
+        <yep-card-section title="Apps configuradas">
           <p class="diag-muted diag-lead">
             Solo las apps del banco y la de SMS. Sin texto: solo cuántas.
           </p>
@@ -145,7 +145,7 @@
                   <tr>
                     <th>App</th>
                     <th class="num">Vistas</th>
-                    <th>Vigilada</th>
+                    <th>Configurada</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,9 +163,9 @@
                         </span>
                       </td>
                       <td data-label="Vistas" class="num">{{ row.count }}</td>
-                      <td data-label="Vigilada">
+                      <td data-label="Configurada">
                         @if (row.watched) {
-                          <yep-status-chip tone="success" label="Vigilada" />
+                          <yep-status-chip tone="success" label="Configurada" />
                         } @else {
                           <span class="diag-muted">No</span>
                         }
@@ -176,12 +176,12 @@
               </table>
             </div>
             <p class="diag-foot">
-              "Vigilada" = una app que las reglas de tus bancos escuchan en este celular. Si la app
-              de SMS no aparece aquí, el listener no está viendo sus notificaciones.
+              Una app configurada coincide con las reglas de tus bancos. Si la app de SMS no
+              aparece aquí, YEP no recibe sus notificaciones.
             </p>
           } @else {
             <p class="diag-muted">
-              Las apps vigiladas no han mostrado notificaciones desde que arrancó el proceso.
+              YEP aún no recibe notificaciones de las apps configuradas.
             </p>
           }
         </yep-card-section>
@@ -226,7 +226,7 @@
         </yep-card-section>
 
         <!-- 4. Prueba de escucha -->
-        <yep-card-section title="Prueba de escucha">
+        <yep-card-section title="Prueba de recepción">
           <div class="diag-flag" data-testid="diag-self-test">
             @switch (selfTestFlag().kind) {
               @case ('ok') {
@@ -264,8 +264,8 @@
             </p>
           }
           <p class="diag-foot">
-            La app se manda una notificación a sí misma y mira si el listener la ve. Se corre desde
-            el celular: Diagnóstico de escucha → "Probar ahora".
+            La app se envía una notificación para confirmar que la recibe. En el diagnóstico de YEP
+            Notifyer, toca «Probar ahora».
           </p>
         </yep-card-section>
       }
@@ -279,7 +279,8 @@
             role="img"
             data-testid="diag-timeline"
             [attr.aria-label]="
-              'Escuchando el ' + tl.activePercent + ' % del tiempo, ' + tl.outages + ' cortes'
+              'Activo el ' + tl.activePercent + ' % del tiempo, ' + tl.outages +
+              (tl.outages === 1 ? ' corte' : ' cortes')
             "
           >
             @for (segment of tl.segments; track segment.start) {
@@ -299,18 +300,18 @@
           <div class="diag-legend">
             <span class="diag-flag">
               <svg class="diag-flag__icon diag-flag__icon--ok" lucideBellRing aria-hidden="true"></svg>
-              Escuchando
+              Activo
             </span>
             <span class="diag-flag">
               <svg class="diag-flag__icon diag-flag__icon--warn" lucideBellOff aria-hidden="true"></svg>
-              Sin escuchar
+              Sin recibir avisos
             </span>
             <span class="diag-flag diag-muted">
               <svg class="diag-flag__icon" lucideCircleHelp aria-hidden="true"></svg>
               Sin datos
             </span>
             <span class="diag-muted">
-              <span class="num">{{ tl.activePercent }}</span> % escuchando ·
+              <span class="num">{{ tl.activePercent }}</span> % activo ·
               <span class="num">{{ tl.outages }}</span>
               {{ tl.outages === 1 ? 'corte' : 'cortes' }} · {{ tl.points }}
               {{ tl.points === 1 ? 'señal' : 'señales' }}
@@ -321,7 +322,7 @@
               @for (change of tl.transitions; track change.at) {
                 <li class="diag-transitions__row">
                   <span class="num">{{ change.at | date: 'short' }}</span>
-                  <span>{{ change.active ? 'Volvió a escuchar' : 'Dejó de escuchar' }}</span>
+                  <span>{{ change.active ? 'Volvió a recibir avisos' : 'Dejó de recibir avisos' }}</span>
                 </li>
               }
             </ul>
@@ -346,7 +347,7 @@
             <yep-description-item label="Listener en ese momento">
               <yep-status-chip [tone]="reportListenerFlag().tone" [label]="reportListenerFlag().label" />
             </yep-description-item>
-            <yep-description-item label="Prueba de escucha">
+            <yep-description-item label="Prueba de recepción">
               <yep-status-chip [tone]="reportSelfTestFlag().tone" [label]="reportSelfTestFlag().label" />
             </yep-description-item>
             <yep-description-item label="Notificaciones vistas">
@@ -371,7 +372,7 @@
           }
         } @else {
           <p class="diag-muted">
-            Ninguno todavía. Se manda desde el celular: Diagnóstico de escucha → "Enviar a YEP".
+            Aún no hay reportes. En el diagnóstico de YEP Notifyer, toca «Enviar a YEP».
           </p>
         }
       </yep-card-section>

@@ -1,94 +1,94 @@
 @if (visibleBusinessId(); as id) {
   @let status = progress();
-  <yep-card
-    [title]="status?.complete ? 'Todo listo' : 'Primeros pasos'"
-    [subtitle]="status?.label ?? ''"
-    [padding]="status ? 'none' : 'md'"
-  >
-    @if (status?.complete) {
-      <svg slot="icon" lucideCircleCheck aria-hidden="true"></svg>
-    }
-    @if (status?.canDismiss) {
-      <yep-button slot="actions" variant="ghost" size="sm" (clicked)="dismiss()">
-        Ocultar
-      </yep-button>
-    }
-
-    @if (setup.isLoading()) {
-      <yep-state kind="loading" title="Cargando tus primeros pasos" [rows]="2" />
-    } @else if (setup.error()) {
-      <yep-state kind="error" title="No pudimos cargar tus primeros pasos">
-        <yep-button slot="action" variant="secondary" (clicked)="setup.reload()">
-          Reintentar
-        </yep-button>
-      </yep-state>
-    } @else if (status && !status.complete) {
-      @if (!explainerSeen()) {
-        <section
-          class="explainer"
-          aria-labelledby="setup-explainer-title"
-          data-cy="setup-explainer"
-        >
-          <div class="explainer__head">
-            <h3 class="explainer__title" id="setup-explainer-title">
-              Antes de empezar: así funciona YEP
-            </h3>
-            <yep-button variant="ghost" size="sm" (clicked)="markExplainerSeen()">
-              Ya lo vi
-            </yep-button>
-          </div>
-          <app-help-video
-            [src]="explainer.src"
-            [captions]="explainer.captions"
-            [poster]="explainer.poster"
-            label="Video: cómo funciona YEP"
-            (unavailable)="explainerSeen.set(true)"
+  <section class="setup" aria-label="Primeros pasos">
+    @if (status) {
+      <yep-banner
+        size="compact"
+        eyebrow="Primeros pasos"
+        [title]="
+          status.pending === 0
+            ? 'Todo listo'
+            : status.pending === 1
+              ? 'Te falta 1 paso'
+              : 'Te faltan ' + status.pending + ' pasos'
+        "
+      >
+        <div class="setup-progress" slot="actions">
+          <span>{{ status.done }} de {{ status.total }} pasos necesarios</span>
+          <progress
+            aria-label="Pasos necesarios completados"
+            [max]="status.total"
+            [value]="status.done"
+          ></progress>
+        </div>
+      </yep-banner>
+      <yep-card>
+        <div class="setup__tools">
+          <app-help-video-disclosure
+            class="setup__explainer"
+            data-cy="setup-explainer"
+            [video]="explainer"
+            label="Cómo funciona YEP · 50 s"
+            [expanded]="explainerExpanded()"
+            [closeLabel]="explainerSeen() ? 'Cerrar video' : 'Ya lo vi'"
+            (expandedChange)="setExplainerExpanded($event)"
           />
-        </section>
-      }
-      <div class="yep-table-wrap">
-        <table yepTable density="compact" aria-label="Pasos para configurar tu negocio">
-          <thead>
-            <tr>
-              <th scope="col">Paso</th>
-              <th scope="col">Estado</th>
-              <th scope="col" class="actions">Configuración y ayuda</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (step of status.steps; track step.section) {
-              <tr>
-                <td>
-                  <span class="step-label">{{ step.label }}</span>
-                  @if (step.optional) {
-                    <span class="optional">Opcional</span>
-                  }
-                </td>
-                <td>
-                  <span class="step-status">
-                    @if (step.done) {
-                      <svg lucideCircleCheck aria-hidden="true"></svg>
-                    } @else {
-                      <svg lucideCircleDashed aria-hidden="true"></svg>
+          @if (status.pending === 0) {
+            <yep-button variant="ghost" size="sm" (clicked)="dismiss()">Ocultar</yep-button>
+          }
+        </div>
+
+        @if (status.pending || status.optionalPending) {
+          <ol class="setup-steps" role="list" aria-label="Pasos para configurar tu negocio">
+            @for (step of status.steps; track step.section; let index = $index) {
+              @let isNext = step.section === status.next?.section;
+              @if (status.pending || (step.optional && !step.done)) {
+                <li
+                  class="setup-step"
+                  [value]="index + 1"
+                  [class.setup-step--next]="isNext"
+                  [attr.aria-current]="isNext ? 'step' : null"
+                >
+                  <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
+                  <div class="step-copy">
+                    @if (isNext) {
+                      <span class="step-next">Siguiente paso</span>
                     }
-                    <yep-status-chip
-                      [tone]="step.done ? 'success' : 'warning'"
-                      [label]="step.done ? 'Hecho' : step.pendingLabel"
-                      [dot]="false"
-                    />
-                  </span>
-                </td>
-                <td class="actions">
+                    <span class="step-label">{{ step.label }}</span>
+                    @if (step.description) {
+                      <span class="step-description">{{ step.description }}</span>
+                    }
+                    <div class="step-details">
+                      <span class="step-status" [class.step-status--done]="step.done">
+                        @if (step.done) {
+                          <svg lucideCircleCheck aria-hidden="true"></svg>
+                        } @else {
+                          <svg lucideCircleDashed aria-hidden="true"></svg>
+                        }
+                        <yep-status-chip
+                          [tone]="step.done ? 'success' : 'warning'"
+                          [label]="step.done ? 'Hecho' : step.pendingLabel"
+                          [dot]="false"
+                        />
+                      </span>
+                      @if (step.optional) {
+                        <span class="optional">Opcional</span>
+                      }
+                    </div>
+                  </div>
                   <div class="step-actions">
                     <a
                       yepButton
-                      variant="secondary"
+                      [variant]="isNext ? 'primary' : 'secondary'"
                       size="sm"
                       [routerLink]="['/businesses', id, step.section]"
                     >
                       {{ step.action }}
                     </a>
                     <a
+                      yepButton
+                      variant="ghost"
+                      size="sm"
                       class="guide-link"
                       [routerLink]="['/help', step.guide]"
                       [attr.aria-label]="'¿Cómo se hace? ' + step.label"
@@ -96,12 +96,32 @@
                       ¿Cómo se hace?
                     </a>
                   </div>
-                </td>
-              </tr>
+                  @if (step.section === 'notifiers') {
+                    <app-help-video-disclosure
+                      class="step-video"
+                      [video]="emailNotifierVideo"
+                      label="Notificador de correo"
+                      [waitForMedia]="true"
+                    />
+                  }
+                </li>
+              }
             }
-          </tbody>
-        </table>
-      </div>
+          </ol>
+        }
+      </yep-card>
+    } @else {
+      <yep-card title="Primeros pasos">
+        @if (setup.error()) {
+          <yep-state kind="error" title="No pudimos cargar tus primeros pasos">
+            <yep-button slot="action" variant="secondary" (clicked)="setup.refresh()">
+              Reintentar
+            </yep-button>
+          </yep-state>
+        } @else {
+          <yep-state kind="loading" title="Cargando tus primeros pasos" [rows]="2" />
+        }
+      </yep-card>
     }
-  </yep-card>
+  </section>
 }

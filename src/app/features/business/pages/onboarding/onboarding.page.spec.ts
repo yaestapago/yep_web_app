@@ -102,7 +102,7 @@ describe('OnboardingPage - crear negocio, esperar aprobacion y salir sin quedar 
 
     expect(session.updateMemberships).toHaveBeenCalled();
     expect(session.setActiveBusinessAccountId).toHaveBeenCalledWith('business-1');
-    expect(navigate).toHaveBeenCalledWith(['/businesses', 'business-1', 'business-data']);
+    expect(navigate).toHaveBeenCalledWith(['/home']);
   });
 
   it('no crea el negocio a nombre del negocio sin NIT', () => {

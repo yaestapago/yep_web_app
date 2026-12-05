@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.video-disclosure__row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.video-disclosure__label {
+  flex: 1 1 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.video-disclosure__panel {
+  margin-block-start: var(--space-3);
+  max-inline-size: calc(var(--content-max) / 2);
+}

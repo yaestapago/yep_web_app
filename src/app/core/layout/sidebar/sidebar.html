@@ -59,9 +59,18 @@
     }
 
     <nav class="nav-group" aria-label="Navegación principal">
-      <a routerLink="/home" routerLinkActive="active" (click)="onNavigate()" title="Novedades">
+      <a
+        routerLink="/home"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+        title="Novedades"
+        [attr.aria-label]="pendingSetup() ? 'Novedades, ' + pendingSetupLabel() : 'Novedades'"
+      >
         <svg lucideHouse aria-hidden="true"></svg>
         <span>Novedades</span>
+        @if (pendingSetup(); as count) {
+          <yep-count-badge class="nav-setup-badge" [count]="count" [label]="pendingSetupLabel()" />
+        }
       </a>
 
       @if (!isSupportUser()) {

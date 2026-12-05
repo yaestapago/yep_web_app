@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 /**
  * Video de ayuda con subtítulos. Si el archivo no existe o no carga (p. ej. aún no se ha
@@ -13,6 +21,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
   template: `
     @if (!failed()) {
       <video
+        #video
         class="help-video"
         controls
         preload="metadata"
@@ -20,6 +29,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
         [src]="src()"
         [attr.poster]="poster() || null"
         [attr.aria-label]="label() || null"
+        (loadedmetadata)="available.emit()"
         (error)="onError()"
       >
         @if (captions()) {
@@ -48,6 +58,8 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
   `,
 })
 export class HelpVideo {
+  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
+
   readonly src = input.required<string>();
   readonly captions = input<string | undefined>(undefined);
   readonly poster = input<string | undefined>(undefined);
@@ -56,8 +68,19 @@ export class HelpVideo {
 
   /** El video no se pudo cargar y quedó oculto. */
   readonly unavailable = output<void>();
+  readonly available = output<void>();
 
   protected readonly failed = signal(false);
+
+  play(): void {
+    void this.video()?.nativeElement.play()?.catch(() => {
+      // Los controles nativos siguen disponibles si el navegador impide iniciar el video.
+    });
+  }
+
+  pause(): void {
+    this.video()?.nativeElement.pause();
+  }
 
   protected onError(): void {
     if (!this.failed()) {

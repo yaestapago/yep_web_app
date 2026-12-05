@@ -1,4 +1,5 @@
 import type { HelpArticle, HelpArticleId, HelpCategory } from './help.models';
+import { EMAIL_NOTIFIER_VIDEO, EXPLAINER_VIDEO } from './help-videos';
 
 /**
  * Guías del Centro de ayuda. Cada afirmación sale del código (web, backend,
@@ -8,13 +9,6 @@ import type { HelpArticle, HelpArticleId, HelpCategory } from './help.models';
  * Voz: tuteo, frases cortas, nombres de botones tal como salen en pantalla (en negrita).
  * Nunca prometer lo que no existe hoy (validar comprobantes con IA, «100 % seguro»).
  */
-
-const EXPLAINER_VIDEO = {
-  kind: 'video',
-  src: 'assets/help/yep-explicativo.mp4',
-  captions: 'assets/help/yep-explicativo.es.vtt',
-  poster: 'assets/help/yep-explicativo-poster.jpg',
-} as const;
 
 const SUPPORT_WHATSAPP = '+57 310 801 9222';
 
@@ -57,6 +51,10 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'p',
             text: 'Así tu equipo sabe que la plata llegó sin abrir la app del banco y sin que tengas que prestar tu clave.',
+          },
+          {
+            kind: 'tip',
+            text: 'YEP avisa por ti. En [Alertas WhatsApp](/help/avisos-whatsapp) eliges quién recibe los avisos de pago, según sus turnos.',
           },
         ],
       },
@@ -267,7 +265,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              'Al crear el notificador eliges qué cuentas escucha. Si una cuenta no está marcada en ningún notificador, sus pagos no entran.',
+              'Al crear el notificador eliges de qué cuentas recibe avisos. Si una cuenta no está marcada en ningún notificador, sus pagos no entran.',
               'Solo el dueño ve y maneja **Notificadores**.',
               'Los planes no ponen un tope de notificadores.',
             ],
@@ -313,7 +311,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'Un celular **Android** donde te lleguen los SMS o las notificaciones del banco. En iPhone no funciona.',
               'La app **YEP Notifyer**. Hoy se pide al equipo de YEP por WhatsApp.',
               'Al menos una cuenta activa en **Cuentas bancarias**.',
-              'Que el celular quede prendido y con internet. No hace falta dejar la app abierta: escucha en segundo plano.',
+              'Que el celular quede prendido y con internet. La app recibe los avisos aunque no esté abierta.',
             ],
           },
         ],
@@ -357,8 +355,8 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              'En la app: **Diagnóstico de escucha** → **Probar ahora**. Debe decir «La escucha funciona».',
-              'En la web: la tarjeta del notificador debe decir **Escuchando**.',
+              'Abre el diagnóstico en YEP Notifyer y toca **Probar ahora**. Revisa que la prueba salga bien.',
+              'En la web: la tarjeta del notificador debe decir **Activo**.',
               'La prueba de verdad: tu próximo pago debe aparecer en el panel.',
             ],
           },
@@ -395,6 +393,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     sections: [
       {
         blocks: [
+          EMAIL_NOTIFIER_VIDEO,
           {
             kind: 'p',
             text: 'Sirve si tu banco te manda un correo por cada pago que recibes. Funciona con Gmail, Outlook o Hotmail, y aunque tengas iPhone. Se configura una vez, en un computador.',
@@ -653,7 +652,9 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
       'no funciona',
       'fuera de linea',
       'con retraso',
+      'escucha',
       'sin escuchar',
+      'sin recibir avisos',
       'verificar',
       'spam',
       'reconectar',
@@ -706,8 +707,8 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           {
             kind: 'list',
             items: [
-              '**En línea**: el dispositivo reportó hace poco. **Escuchando**: además está leyendo avisos.',
-              'Por defecto, **Con retraso** aparece tras 5 minutos sin señal y **Fuera de línea** tras 15. Los tiempos pueden variar según el equipo. **Con retraso** también puede indicar un problema de escucha en Android.',
+              '**En línea**: el dispositivo reportó hace poco. **Activo**: también recibe avisos.',
+              'Por defecto, **Con retraso** aparece tras 5 minutos sin señal y **Fuera de línea** tras 15. Los tiempos pueden variar según el equipo. **Con retraso** también puede indicar un problema para recibir avisos en Android.',
             ],
           },
         ],
@@ -722,7 +723,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               'Dice **Sin dispositivo**: falta emparejar. **Más acciones** → **Emparejar** y escribe el código en YEP Notifyer.',
               'Dice **Fuera de línea** o **Con retraso**: revisa que el celular esté prendido y con internet, y abre YEP Notifyer.',
               'Dice **En línea, sin acceso a notificaciones**: en la app toca **Reconectar**, o apaga y prende YEP Notifyer en Acceso a notificaciones.',
-              'Dice **En línea, sin escuchar**: en la app abre **Diagnóstico de escucha** y toca **Iniciar**.',
+              'Si ves **En línea, sin recibir avisos**, abre el diagnóstico en YEP Notifyer y toca **Iniciar**.',
               'Dice **En línea, sin acceso a los SMS**: en la app toca **Activar Conversaciones**.',
               'La app dice que Android está ocultando los SMS del banco: toca **Arreglar** y guarda el contacto del banco.',
               'Los pagos llegan solo cuando abres la app: tu celular la está cerrando. Activa el inicio automático y la batería **Sin restricciones**.',
@@ -735,7 +736,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: `Si usas celular, en la app abre **Diagnóstico de escucha** y toca **Enviar a YEP**. Luego escríbele al soporte de YEP por WhatsApp, ${SUPPORT_WHATSAPP}, con el monto y la hora del pago.`,
+            text: `Si usas celular, abre el diagnóstico en YEP Notifyer y toca **Enviar a YEP**. Luego escríbele al soporte de YEP por WhatsApp, ${SUPPORT_WHATSAPP}, con el monto y la hora del pago.`,
           },
           {
             kind: 'warning',
@@ -965,7 +966,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           },
           {
             kind: 'p',
-            text: 'Cada persona cuenta como usuario de tu plan, también el dueño. Los WhatsApp de pago se eligen aparte, en **Alertas WhatsApp**.',
+            text: 'Cada persona cuenta como usuario de tu plan, también el dueño. En [Alertas WhatsApp](/help/avisos-whatsapp) eliges a quién le avisa YEP por ti cuando llega un pago.',
           },
         ],
       },
@@ -1050,7 +1051,11 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: 'YEP le puede avisar cada pago por WhatsApp a las personas de tu negocio que elijas. Vienen apagadas: nadie las recibe hasta que el dueño las activa, ni siquiera el dueño.',
+            text: 'YEP avisa por WhatsApp a tu equipo cuando llega un pago, así no tienes que confirmarlo tú. Elige quién recibe avisos. Si tiene turnos, solo le llegan durante su turno.',
+          },
+          {
+            kind: 'p',
+            text: 'Las alertas vienen apagadas para todos. Actívalas para quienes deban recibirlas.',
           },
         ],
       },

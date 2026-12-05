@@ -133,7 +133,7 @@ describe('NotifierDeviceDiagnostics — app de SMS y avisos descartados', () => 
     expect(groups[0].querySelectorAll('li')).toHaveLength(2);
     expect(groups[1].textContent).toContain('Texto no reconocido');
     expect(groups[1].textContent).toContain('Escríbenos para revisarlo.');
-    expect(groups[2].textContent).toContain('App no escuchada');
+    expect(groups[2].textContent).toContain('App sin configurar');
     expect(groups[2].textContent).toContain(DISCARD_REASON_COPY.package_not_watched.hint);
     expect(groups[2].textContent).toContain('Daviplata');
   });

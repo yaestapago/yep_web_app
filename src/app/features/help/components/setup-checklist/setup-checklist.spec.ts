@@ -1,12 +1,16 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { authInterceptor } from '../../../../core/interceptors/auth.interceptor';
+import { Sidebar } from '../../../../core/layout/sidebar/sidebar';
 import { AuthSessionService } from '../../../../core/services/auth-session.service';
+import { BillingStatusService } from '../../../../core/services/billing-status.service';
+import { ThemeService } from '../../../../core/services/theme.service';
 import type { BusinessMembershipRole } from '../../../../shared/models/auth.models';
+import { SetupProgressService } from '../../setup-progress.service';
 import { SetupChecklist } from './setup-checklist';
 
 const BUSINESS_ID = 'checklist-business';
@@ -23,11 +27,15 @@ const PAYMENT = {
   notifierId: 'email-notifier',
 };
 
+@Component({ template: '' })
+class StubPage {}
+
 describe('SetupChecklist', () => {
   let fixture: ComponentFixture<SetupChecklist>;
   let http: HttpTestingController;
   let view: HTMLElement;
   const activeId = signal(BUSINESS_ID);
+  const billingStatus = signal<{ state: 'ok' | 'blocked' } | null>({ state: 'ok' });
   const membership = signal<{ businessAccountId: string; role: BusinessMembershipRole } | null>(
     null,
   );
@@ -38,10 +46,14 @@ describe('SetupChecklist', () => {
     localStorage.removeItem(EXPLAINER_KEY);
     activeId.set(BUSINESS_ID);
     membership.set({ businessAccountId: BUSINESS_ID, role: 'account_owner' });
+    billingStatus.set({ state: 'ok' });
     TestBed.configureTestingModule({
       imports: [SetupChecklist],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'home', component: StubPage },
+          { path: 'settings', component: StubPage },
+        ]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         {
@@ -51,8 +63,21 @@ describe('SetupChecklist', () => {
             activeMembership: membership,
             accessToken: signal('test-token'),
             isSuperUser: signal(true),
+            isSupportUser: signal(false),
+            isInternalOpsUser: signal(false),
+            user: signal(null),
+            approvedMemberships: signal([]),
           },
         },
+        {
+          provide: BillingStatusService,
+          useValue: {
+            status: billingStatus,
+            isExempt: () => false,
+            isBlocked: () => billingStatus()?.state === 'blocked',
+          },
+        },
+        { provide: ThemeService, useValue: { isDark: signal(false) } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -63,6 +88,7 @@ describe('SetupChecklist', () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(OTHER_STORAGE_KEY);
     localStorage.removeItem(EXPLAINER_KEY);
+    vi.restoreAllMocks();
   });
 
   function mount(id = BUSINESS_ID): void {
@@ -138,7 +164,7 @@ describe('SetupChecklist', () => {
   }
 
   function statuses(): (string | undefined)[] {
-    return Array.from(view.querySelectorAll('tbody yep-status-chip'), (element) =>
+    return Array.from(view.querySelectorAll('.setup-steps yep-status-chip'), (element) =>
       element.textContent?.trim(),
     );
   }
@@ -156,12 +182,16 @@ describe('SetupChecklist', () => {
     });
     await renderResult();
 
-    expect(view.textContent).toContain('3 de 6');
+    expect(view.textContent).toContain('2 de 5');
     expect(view.textContent).toContain('Opcional');
+    expect(view.textContent).toContain('Para que tu equipo sepa que llegó el pago sin preguntarte.');
     expect(statuses()).toEqual(['Hecho', 'Pendiente', 'Hecho', 'Hecho', 'Pendiente', 'Pendiente']);
-    expect(view.querySelectorAll('tbody .step-status svg')).toHaveLength(6);
+    expect(view.querySelectorAll('.setup-steps .step-status svg')).toHaveLength(6);
+    const next = view.querySelector('li[aria-current="step"] a.yep-button--primary');
+    expect(next?.getAttribute('href')).toBe(`/businesses/${BUSINESS_ID}/accounts`);
+    expect(view.querySelectorAll('a.yep-button--primary')).toHaveLength(1);
     expect(
-      Array.from(view.querySelectorAll('a[yepButton]'), (link) => link.getAttribute('href')),
+      Array.from(view.querySelectorAll('a[yepButton]:not(.guide-link)'), (link) => link.getAttribute('href')),
     ).toEqual(
       ['notifiers', 'accounts', 'locations', 'employees', 'notification-routing', 'dashboard'].map(
         (section) => `/businesses/${BUSINESS_ID}/${section}`,
@@ -179,21 +209,61 @@ describe('SetupChecklist', () => {
     ]);
   });
 
-  it('muestra el video explicativo hasta que el dueño toca «Ya lo vi»', async () => {
+  function explainerButton(): HTMLButtonElement {
+    return view.querySelector<HTMLButtonElement>('[data-cy="setup-explainer"] button')!;
+  }
+
+  it('encoge el video con «Ya lo vi», recuerda el estado y lo reproduce al abrirlo', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     mount();
     data({ ...completedData(), events: [] });
     await renderResult();
 
-    expect(view.querySelector('[data-cy="setup-explainer"] app-help-video')).not.toBeNull();
-    const seen = Array.from(view.querySelectorAll<HTMLButtonElement>('yep-button button')).find(
-      (button) => button.textContent?.trim() === 'Ya lo vi',
-    );
-    seen?.click();
+    expect(explainerButton().textContent?.trim()).toBe('Ya lo vi');
+    expect(explainerButton().getAttribute('aria-expanded')).toBe('true');
+    explainerButton().click();
     render();
 
-    expect(view.querySelector('[data-cy="setup-explainer"]')).toBeNull();
+    expect(explainerButton().getAttribute('aria-expanded')).toBe('false');
+    expect(pause).toHaveBeenCalledOnce();
     expect(localStorage.getItem(EXPLAINER_KEY)).toBe('true');
-    expect(view.querySelector('table')).not.toBeNull();
+    expect(view.querySelector('.setup-steps')).not.toBeNull();
+
+    fixture.destroy();
+    mount();
+    expect(explainerButton().textContent?.trim()).toBe('Ver video');
+    expect(explainerButton().getAttribute('aria-expanded')).toBe('false');
+    explainerButton().click();
+    render();
+    expect(explainerButton().getAttribute('aria-expanded')).toBe('true');
+    expect(play).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(EXPLAINER_KEY)).toBe('true');
+
+    activeId.set(OTHER_BUSINESS_ID);
+    membership.set({ businessAccountId: OTHER_BUSINESS_ID, role: 'account_owner' });
+    fixture.componentRef.setInput('businessId', OTHER_BUSINESS_ID);
+    render();
+    data();
+    await renderResult();
+    expect(explainerButton().textContent?.trim()).toBe('Ya lo vi');
+  });
+
+  it('ofrece el video del notificador cuando está disponible y lo oculta si falla', async () => {
+    mount();
+    data();
+    await renderResult();
+
+    const slot = view.querySelector<HTMLElement>('.step-video')!;
+    const video = slot.querySelector('video')!;
+    expect(video.getAttribute('src')).toBe('/assets/help/yep-notificador-correo.mp4');
+    expect(slot.hidden).toBe(true);
+    video.dispatchEvent(new Event('loadedmetadata'));
+    render();
+    expect(slot.hidden).toBe(false);
+    video.dispatchEvent(new Event('error'));
+    render();
+    expect(slot.hidden).toBe(true);
   });
 
   it('deja pendiente un notificador desactivado o sin señal reciente', async () => {
@@ -207,7 +277,7 @@ describe('SetupChecklist', () => {
     await renderResult();
 
     expect(statuses()).toEqual(Array(6).fill('Pendiente'));
-    expect(view.textContent).toContain('0 de 6');
+    expect(view.textContent).toContain('0 de 5');
   });
 
   it.each([
@@ -275,15 +345,18 @@ describe('SetupChecklist', () => {
     },
   );
 
-  it('colapsa al completar los seis pasos y recuerda ocultarlo solo para ese negocio', async () => {
+  it('mantiene el video compacto al completar y recuerda «Ocultar» por negocio', async () => {
     mount();
     data(completedData());
     await renderResult();
 
     expect(view.textContent).toContain('Todo listo');
-    expect(view.textContent).toContain('6 de 6');
-    expect(view.querySelector('table')).toBeNull();
-    view.querySelector<HTMLButtonElement>('yep-button button')?.click();
+    expect(view.textContent).toContain('5 de 5');
+    expect(view.querySelector('.setup-steps')).toBeNull();
+    expect(explainerButton().getAttribute('aria-expanded')).toBe('false');
+    Array.from(view.querySelectorAll('yep-button button'))
+      .find((button): button is HTMLButtonElement => button.textContent?.trim() === 'Ocultar')
+      ?.click();
     render();
     expect(view.querySelector('yep-card')).toBeNull();
     expect(localStorage.getItem(STORAGE_KEY)).toBe('true');
@@ -298,7 +371,7 @@ describe('SetupChecklist', () => {
     render();
     data();
     await renderResult();
-    expect(view.textContent).toContain('0 de 6');
+    expect(view.textContent).toContain('0 de 5');
   });
 
   it('permite ocultarlo cuando solo queda la invitación opcional', async () => {
@@ -307,9 +380,9 @@ describe('SetupChecklist', () => {
     data({ ...complete, members: complete.members.filter((member) => member.role === 'account_owner') });
     await renderResult();
 
-    expect(view.textContent).toContain('5 de 6');
-    expect(statuses()[3]).toBe('Pendiente');
-    expect(view.querySelector('yep-button button')?.textContent?.trim()).toBe('Ocultar');
+    expect(view.textContent).toContain('5 de 5');
+    expect(statuses()).toEqual(['Pendiente']);
+    expect(view.textContent).toContain('Ocultar');
   });
 
   it('solo consulta y muestra el checklist para el dueño del negocio activo', () => {
@@ -325,6 +398,51 @@ describe('SetupChecklist', () => {
     fixture.componentRef.setInput('businessId', OTHER_BUSINESS_ID);
     render();
     expect(view.querySelector('yep-card')).toBeNull();
+    data();
+  });
+
+  it('espera el estado de cobro y no carga pasos de un negocio bloqueado', () => {
+    billingStatus.set(null);
+    mount();
+    billingStatus.set({ state: 'blocked' });
+    render();
+    expect(view.querySelector('yep-card')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('comparte las consultas con el menú y actualiza el badge al navegar', async () => {
+    const sidebar = TestBed.createComponent(Sidebar);
+    sidebar.detectChanges();
+    mount();
+    const complete = completedData();
+    data({ locations: complete.locations, notifiers: complete.notifiers });
+    await renderResult();
+    sidebar.detectChanges();
+
+    const badge = () => (sidebar.nativeElement as HTMLElement).querySelector('yep-count-badge');
+    const service = TestBed.inject(SetupProgressService);
+    expect(service.pending()).toBe(3);
+    expect(view.textContent).toContain('Te faltan 3 pasos');
+    expect(badge()?.getAttribute('aria-label')).toBe('3 pasos pendientes');
+
+    await TestBed.inject(Router).navigateByUrl('/settings');
+    render();
+    sidebar.detectChanges();
+    expect(badge()?.textContent?.trim()).toBe('3');
+    data({ ...complete, events: [], members: [complete.members[0]] });
+    await renderResult();
+    sidebar.detectChanges();
+    expect(badge()?.getAttribute('aria-label')).toBe('1 paso pendiente');
+
+    await TestBed.inject(Router).navigateByUrl('/home');
+    render();
+    data({ ...complete, members: [complete.members[0]] });
+    await renderResult();
+    sidebar.detectChanges();
+    expect(badge()).toBeNull();
+    expect(service.pending()).toBe(0);
+    expect(view.textContent).toContain('Todo listo');
+    expect(view.textContent).toContain('Equipo invitado');
   });
 
   it('no consulta correos del nuevo negocio cuando llega una respuesta del anterior', () => {
@@ -338,7 +456,7 @@ describe('SetupChecklist', () => {
     notifiers.flush({ notifiers: [{ active: true, type: 'email_gmail' }] });
     http.expectNone((request) => request.params.get('sourceType') === 'EMAIL_GMAIL');
 
-    fixture.destroy();
+    render();
     expect(pending.every((request) => request.cancelled)).toBe(true);
   });
 });

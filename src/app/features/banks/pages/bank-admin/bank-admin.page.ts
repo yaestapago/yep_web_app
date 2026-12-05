@@ -681,7 +681,7 @@ export class BankAdminPage {
   async remove(bank: AdminBank): Promise<void> {
     const confirmed = await this.notifications.confirm({
       title: 'Desactivar banco',
-      message: `"${bank.name}" dejará de escucharse en toda la flota. Podrás reactivarlo editándolo.`,
+      message: `"${bank.name}" dejará de generar avisos en todos los notificadores. Podrás reactivarlo editándolo.`,
       type: 'warning',
       confirmText: 'Desactivar',
     });
@@ -1228,7 +1228,7 @@ export class BankAdminPage {
 
   private describeChannel(key: ChannelKey, label: string): string {
     const g = this.form.controls[key].getRawValue();
-    if (!g.enabled) return `${label}: desactivado — no se escucha nada por este canal.`;
+    if (!g.enabled) return `${label}: desactivado. El notificador no recibirá avisos por este canal.`;
     // El token se lee en lenguaje humano en el resumen.
     const pkgs = this.toList(g.packageNames).map((pkg) =>
       pkg === DEFAULT_SMS_PACKAGE_TOKEN ? 'la app de SMS por defecto del celular' : pkg,
@@ -1246,10 +1246,10 @@ export class BankAdminPage {
     }
 
     if (pkgs.length === 0 && senders.length === 0) {
-      return `${label}: habilitado pero sin apps ni remitentes — no se escuchará nada.`;
+      return `${label}: habilitado. Configura apps o remitentes para recibir avisos.`;
     }
     let text = contents.length
-      ? `${label}: escuchará ${pkgs.join(', ') || 'las apps configuradas'} y enviará solo los que contengan: ${contents.join(', ')}.`
+      ? `${label}: recibirá avisos de ${pkgs.join(', ') || 'las apps configuradas'} y enviará solo los que contengan: ${contents.join(', ')}.`
       : `${label}: enviará todo de ${pkgs.join(', ') || 'las apps configuradas'}.`;
     if (senders.length) {
       text += ` Solo de remitentes (título): ${senders.join(', ')}.`;

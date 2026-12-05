@@ -217,7 +217,7 @@ export class HomePage {
       category: 'Notificadores',
       title: 'YEP Notifyer estrena imagen',
       description:
-        'La app Android que le pasa a YEP los avisos de tu banco ahora se ve como tu panel, en modo claro y oscuro, escucha con más confianza y su aviso para celulares Xiaomi ya responde. Si ya la tienes, no tienes que volver a emparejarla.',
+        'La app Android que le pasa a YEP los avisos de tu banco ahora se ve como tu panel, en modo claro y oscuro, recibe los avisos con mayor estabilidad y su aviso para celulares Xiaomi ya responde. Si ya la tienes, no tienes que volver a emparejarla.',
       action: {
         label: 'Pídela por WhatsApp',
         href: whatsappUrl(

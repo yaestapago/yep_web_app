@@ -299,8 +299,8 @@ function clockLabel(ms: number): string {
 }
 
 const BUCKET_STATE_LABEL: Record<TimelineBucketState, string> = {
-  on: 'Escuchando',
-  off: 'Sin escuchar',
+  on: 'Activo',
+  off: 'Sin recibir avisos',
   none: 'Sin datos',
 };
 
@@ -488,7 +488,7 @@ export class NotifierDiagnosticsModal {
   readonly overall = computed<Flag>(() => {
     const capture = this.capture();
     if (!capture) return UNKNOWN_FLAG;
-    return flagFor(capture.captureActive, 'Escuchando', 'Sin escuchar', 'warn');
+    return flagFor(capture.captureActive, 'Activo', 'Sin recibir avisos', 'warn');
   });
 
   /** Android soltó el servicio que lee notificaciones: hay que reconectar desde la app. */
@@ -544,7 +544,7 @@ export class NotifierDiagnosticsModal {
         flag: flagFor(capture.notificationsEnabled, 'Permitidos', 'Bloqueados', 'warn'),
         detail:
           capture.notificationsEnabled === false
-            ? 'Sin este permiso la app no puede hacer la prueba de escucha ni avisarte si algo falla.'
+            ? 'Sin este permiso la app no puede hacer la prueba de recepción ni avisarte si algo falla.'
             : '',
       },
       {

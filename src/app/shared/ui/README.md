@@ -64,7 +64,7 @@ Exportados en `index.ts`. Inputs con su valor por defecto; `req` = obligatorio.
 
 | Selector | Para qué | API principal | Nota |
 | --- | --- | --- | --- |
-| `yep-button` (`Button`) | Acción | `variant`: `primary`\|`secondary`\|`ghost`\|`danger` (`primary`) · `size`: `sm`\|`md`\|`lg` (`md`) · `tone`: `neutral`\|`danger`\|`on-brand`\|`ink` · `type`, `disabled`, `loading`, `fullWidth` · out `clicked: MouseEvent` · contenido proyectado (icono + texto) | `tone` `danger`/`on-brand` solo en `secondary`/`ghost`; `ink` también con `primary` (fondo `--brand-ink`), para fondos lima. Sin `aria-label` |
+| `yep-button` (`Button`) | Acción | `variant`: `primary`\|`secondary`\|`ghost`\|`danger` (`primary`) · `size`: `sm`\|`md`\|`lg` (`md`) · `tone`: `neutral`\|`danger`\|`on-brand`\|`ink` · `type`, `disabled`, `loading`, `fullWidth`, `ariaExpanded`, `ariaControls` · out `clicked: MouseEvent` · contenido proyectado (icono + texto) | `tone` `danger`/`on-brand` solo en `secondary`/`ghost`; `ink` también con `primary` (fondo `--brand-ink`), para fondos lima. Sin `aria-label` |
 | `a[yepButton]` (`ButtonLink`) | Botón como enlace | `variant`, `size`, `tone` (incl. `ink`), `fullWidth` · la página pone `routerLink`/`href`/`target` | Sin `disabled` ni `loading`: si no aplica, no se muestra |
 | `yep-icon-button` (`IconButton`) | Acción solo icono | `action`: `edit`\|`delete`\|`activate`\|`deactivate` (preset) **o** `[icon]` (clase Lucide, p. ej. `LucideX`) + `label` · `size` (`sm`) · `tone`: `neutral`\|`danger` · `loading`, `disabled` · out `clicked` | Con `icon`, `label` es obligatorio (va a `aria-label` y `title`). `delete` ya es `danger` |
 | `yep-menu` + `[yepMenuItem]` (`Menu`, `MenuItem`) | Menú "Más" | Menú: `label` (`'Más acciones'`), `size`: `sm`\|`md`, `align`: `start`\|`end` (`end`), `disabled`, `dataCy` · out `openChange` · Ítem (sobre `<button>`/`<a>`): `tone`: `neutral`\|`danger` | Disparador `ellipsis` propio; `position: fixed` (no lo recortan tablas ni modales); teclado completo, Escape y clic fuera |
@@ -106,6 +106,7 @@ desde su archivo (`shared/ui/checkbox/checkbox`, etc.).
 | `yep-pagination` (`Pagination`) | "Página X de Y" | `page` req, `pageCount` req · out `pageChange: number` | Solo para pantallas que ya paginan |
 | `yep-kpi` (`Kpi`) | Cifra destacada | `label` req, `value` req (ya formateado), `hint`, `tone`: `default`\|`success`\|`warning`\|`error`, `loading`, `emphasis`, `size`: `md`\|`sm` | `emphasis`: un solo KPI por vista. Sobre la página o dentro de una tarjeta, nunca en caja propia |
 | `yep-status-chip` (`StatusChip`) | Estado o etiqueta | `label` req, `tone`: `success`\|`warning`\|`error`\|`info`\|`neutral`\|`live` (`neutral`), `dot` (`true`), `size`: `sm`\|`md` | `live` = lima: uno por vista |
+| `yep-count-badge` (`CountBadge`) | Contador de pendientes | `count` req, `label` req | Usa un nombre accesible con cantidad y unidad, por ejemplo «3 pasos pendientes» |
 | `yep-status-dot` (`StatusDot`) | Punto de estado de notificador | `level` req: `online`\|`delayed`\|`offline`\|`unknown`, `label`, `detail`, `compact`, `labelMuted` | Pulso de opacidad, sin halo |
 | `yep-state` (`State`) | Cargando / vacío / error (P10) | `kind` req: `loading`\|`empty`\|`error`, `title`, `description`, `rows` (3) · slots `[slot=icon]`, `[slot=action]` | Icono por defecto `inbox` / `circle-alert` |
 | `yep-segmented` (`Segmented`) | Alternar vistas o filtros | `options: {value, label, count?}[]` req, `value` req · out `valueChange` (`[(value)]`) | `role="tablist"`: pon `aria-label` en el host |
@@ -129,8 +130,8 @@ Sacados del registro de decisiones y de la tabla de estado de
 [05-plan-agentes.md](../../../../../docs/rediseno-web/05-plan-agentes.md). Mientras no se resuelvan,
 las pantallas usan nativos con piel de tokens; no copies estilos de un componente en clases locales.
 
-- `yep-button` / `a[yepButton]`: sin `aria-label` ni `aria-expanded`/`aria-haspopup` (el FAB "Validar
-  pago" y los disparadores propios no los tienen).
+- `yep-button` / `a[yepButton]`: sin `aria-label` ni `aria-haspopup`. El botón admite `ariaExpanded` y
+  `ariaControls` para controles que despliegan contenido.
 - `yep-state`: sin tamaño grande (título 14 px) ni ilustraciones.
 - `yep-segmented`: sin iconos y sin `disabled` por opción.
 - `yep-kpi`: sin `tone="info"`.

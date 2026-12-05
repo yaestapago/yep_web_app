@@ -1,0 +1,28 @@
+<div>
+  <div class="video-disclosure__row">
+    <yep-icon-tile>
+      <svg lucidePlay aria-hidden="true"></svg>
+    </yep-icon-tile>
+    <span class="video-disclosure__label">{{ label() }}</span>
+    <yep-button
+      variant="ghost"
+      size="sm"
+      [ariaExpanded]="expanded()"
+      [ariaControls]="panelId"
+      (clicked)="toggle(player)"
+    >
+      {{ expanded() ? closeLabel() : playLabel() }}
+    </yep-button>
+  </div>
+  <div class="video-disclosure__panel" [id]="panelId" [hidden]="!expanded()">
+    <app-help-video
+      #player
+      [src]="video().src"
+      [captions]="video().captions"
+      [poster]="video().poster"
+      [label]="label()"
+      (available)="available.set(true)"
+      (unavailable)="unavailable.set(true)"
+    />
+  </div>
+</div>

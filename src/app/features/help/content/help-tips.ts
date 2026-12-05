@@ -21,7 +21,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'notificador-estado': {
     id: 'notificador-estado',
     title: 'Estado del notificador',
-    body: '**En línea** indica que el dispositivo reportó hace poco y **Escuchando** que también está leyendo avisos. Por defecto, pasa a **Con retraso** tras 5 minutos sin señal y a **Fuera de línea** tras 15, según la configuración del equipo. Revisa la conexión y abre YEP Notifyer en el celular.',
+    body: '**En línea** indica que el dispositivo reportó hace poco y **Activo** que también recibe avisos. Por defecto, pasa a **Con retraso** tras 5 minutos sin señal y a **Fuera de línea** tras 15, según la configuración del equipo. Revisa la conexión y abre YEP Notifyer en el celular.',
     article: 'notificador-no-recibe',
   },
   'notificador-ultima-senal': {
@@ -49,8 +49,8 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   },
   'notificador-diagnostico': {
     id: 'notificador-diagnostico',
-    title: 'Diagnóstico de escucha',
-    body: 'Muestra lo último que reportó el celular: permisos, apps vigiladas y la prueba de escucha. Aquí solo se lee; los arreglos se hacen en YEP Notifyer, en **Diagnóstico de escucha**.',
+    title: 'Diagnóstico del notificador',
+    body: 'Muestra lo último que reportó el celular: permisos, apps configuradas y la prueba de recepción. Para corregir un problema, abre el diagnóstico en YEP Notifyer.',
     article: 'notificador-no-recibe',
   },
   'cuenta-directa': {
@@ -120,7 +120,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'aviso-whatsapp': {
     id: 'aviso-whatsapp',
     title: 'Alertas de WhatsApp',
-    body: 'Marca las cuentas para cada persona que tenga celular en su perfil. Los pagos directos siguen llegando y el filtro se aplica a los pagos con llave: si hay llaves registradas, hoy queda al menos una incluida. Cada intento de aviso usa un cupo por número, y YEP usa tus recargas al agotar la cuota del mes.',
+    body: 'YEP avisa por WhatsApp a tu equipo para que no tengas que confirmar cada pago. Elige las cuentas para cada persona con celular en su perfil. Si tiene turnos, solo recibe avisos durante su turno.',
     article: 'avisos-whatsapp',
   },
   'nit-negocio': {

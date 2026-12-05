@@ -334,7 +334,7 @@ describe('announcement-form · cuerpo para el backend', () => {
 describe('announcement-labels · a quién va', () => {
   it('automático por condición', () => {
     expect(audienceSummary('notifier', { condition: 'listener_off' })).toBe(
-      'Automático: escucha apagada',
+      'Automático: recepción de avisos interrumpida',
     );
     expect(
       audienceSummary('notifier', { condition: 'conversations_blocked', accountIds: ['b1'] }),

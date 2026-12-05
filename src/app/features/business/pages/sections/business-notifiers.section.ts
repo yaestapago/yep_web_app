@@ -79,6 +79,8 @@ import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
+import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
+import { EMAIL_NOTIFIER_VIDEO } from '../../../help/content/help-videos';
 
 interface NotifierKindOption {
   value: NotifierKind;
@@ -123,6 +125,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
   selector: 'app-business-notifiers-section',
   imports: [
     HelpTip,
+    HelpVideoDisclosure,
     DatePipe,
     ReactiveFormsModule,
     Button,
@@ -166,6 +169,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
   styleUrls: ['./business-sections.scss', './business-notifiers.section.scss'],
 })
 export class BusinessNotifiersSection implements OnInit {
+  protected readonly emailNotifierVideo = EMAIL_NOTIFIER_VIDEO;
   private readonly notifiersApi = inject(NotifiersApiService);
   private readonly businessApi = inject(BusinessAccountsApiService);
   private readonly banksApi = inject(BanksApiService);

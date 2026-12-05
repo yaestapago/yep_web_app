@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { SetupProgressService } from '../../../features/help/setup-progress.service';
 import { AuthSessionService } from '../../services/auth-session.service';
 import { ThemeService } from '../../services/theme.service';
 import { Sidebar } from './sidebar';
@@ -48,6 +49,7 @@ describe('Sidebar', () => {
         { provide: Router, useValue: router },
         { provide: AuthSessionService, useValue: session },
         { provide: ThemeService, useValue: theme },
+        { provide: SetupProgressService, useValue: { pending: signal(0) } },
       ],
     });
     // Probamos la lógica de la clase sin renderizar la plantilla (evita
@@ -190,6 +192,7 @@ describe('Sidebar: banco de comprobantes', () => {
           },
         },
         { provide: ThemeService, useValue: { isDark: signal(false), toggleTheme: vi.fn() } },
+        { provide: SetupProgressService, useValue: { pending: signal(0) } },
       ],
     });
     const fixture = TestBed.createComponent(Sidebar);

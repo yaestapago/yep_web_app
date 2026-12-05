@@ -129,7 +129,7 @@ export class OnboardingPage {
           this.session.setActiveBusinessAccountId(response.businessAccount.id);
           this.success.set(`Negocio creado: ${response.businessAccount.name}.`);
           this.businessForm.reset();
-          void this.router.navigate(['/businesses', response.businessAccount.id, 'business-data']);
+          void this.router.navigate(['/home']);
         },
         error: (error) => this.error.set(httpErrorMessage(error)),
       });

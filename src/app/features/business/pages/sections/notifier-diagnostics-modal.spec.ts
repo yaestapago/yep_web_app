@@ -234,7 +234,7 @@ describe('helpers del diagnóstico de escucha', () => {
       expect(byIndexFromNow(2).state).toBe('off');
       expect(byIndexFromNow(1).state).toBe('on');
       expect(byIndexFromNow(0).state).toBe('none');
-      expect(byIndexFromNow(2).title).toContain('Sin escuchar (1 señal)');
+      expect(byIndexFromNow(2).title).toContain('Sin recibir avisos (1 señal)');
       expect(byIndexFromNow(0).title).toContain('Sin datos');
 
       // Dos latidos en la misma cubeta, uno sin escuchar ⇒ off.
@@ -369,10 +369,10 @@ describe('NotifierDiagnosticsModal', () => {
     expect(api.diagnostics).toHaveBeenCalledWith('n1');
 
     const content = text(fixture);
-    expect(content).toContain('Diagnóstico de escucha');
+    expect(content).toContain('Diagnóstico del notificador');
     expect(content).toContain('Caja · Xiaomi Redmi 12 · app 1.0.8');
     expect(el(fixture).querySelector('[data-testid="diag-summary"]')?.textContent).toContain(
-      'Escuchando',
+      'Activo',
     );
 
     const rows = Array.from(el(fixture).querySelectorAll('[data-testid="diag-status"] li'));
@@ -420,9 +420,9 @@ describe('NotifierDiagnosticsModal', () => {
     expect(value?.match(/·/g)).toHaveLength(1);
   });
 
-  it('la sección se llama "Apps vigiladas" y dice que solo muestra las del banco y la de SMS', () => {
+  it('la sección se llama "Apps configuradas" y dice que solo muestra las del banco y la de SMS', () => {
     const content = text(render(notifier()));
-    expect(content).toContain('Apps vigiladas');
+    expect(content).toContain('Apps configuradas');
     expect(content).toContain('Solo las apps del banco y la de SMS. Sin texto: solo cuántas.');
     expect(content).not.toContain('Lo que ha visto el listener');
     expect(content).not.toContain('cualquier app');
@@ -454,7 +454,7 @@ describe('NotifierDiagnosticsModal', () => {
       const row = notificationsRow(renderWith(false));
       expect(row?.textContent).toContain('Bloqueados');
       expect(row?.querySelector('.yep-status-chip--warning')).not.toBeNull();
-      expect(row?.textContent).toContain('no puede hacer la prueba de escucha ni avisarte');
+      expect(row?.textContent).toContain('no puede hacer la prueba de recepción ni avisarte');
     });
 
     it('null ⇒ "Sin dato"', () => {
@@ -725,12 +725,12 @@ describe('NotifierDiagnosticsModal', () => {
       'co.yaestapago.notifier',
     ]);
     expect(rows[0].textContent).toContain('App de SMS');
-    expect(rows[0].textContent).toContain('Vigilada');
+    expect(rows[0].textContent).toContain('Configurada');
     expect(rows[1].textContent).toContain('Nequi');
-    expect(rows[1].textContent).toContain('Vigilada');
+    expect(rows[1].textContent).toContain('Configurada');
     // La propia app (prueba de escucha) se ve, pero no es una app vigilada.
     expect(rows[2].textContent).toContain('YEP Notifyer');
-    expect(rows[2].textContent).not.toContain('Vigilada');
+    expect(rows[2].textContent).not.toContain('Configurada');
   });
 
   it('pinta la línea de tiempo con 96 cubetas fijas y los cambios de estado', () => {
@@ -747,17 +747,17 @@ describe('NotifierDiagnosticsModal', () => {
     // La cubeta "off" (hace 40 min) está tercera desde la derecha; la más reciente no tiene datos.
     expect(segments[93].classList.contains('diag-timeline__seg--off')).toBe(true);
     expect(segments[95].classList.contains('diag-timeline__seg--none')).toBe(true);
-    expect(segments[93].getAttribute('title')).toContain('Sin escuchar');
+    expect(segments[93].getAttribute('title')).toContain('Sin recibir avisos');
     expect(el(fixture).querySelector('[data-testid="diag-timeline"]')?.getAttribute('aria-label')).toBe(
-      'Escuchando el 75 % del tiempo, 1 cortes',
+      'Activo el 75 % del tiempo, 1 corte',
     );
-    expect(text(fixture)).toContain('75 % escuchando · 1 corte · 4 señales');
+    expect(text(fixture)).toContain('75 % activo · 1 corte · 4 señales');
     const changes = Array.from(
       el(fixture).querySelectorAll('[data-testid="diag-transitions"] li'),
     ).map((li) => (li.textContent ?? '').replace(/\s+/g, ' ').trim());
     expect(changes).toHaveLength(2);
-    expect(changes[0]).toContain('Volvió a escuchar');
-    expect(changes[1]).toContain('Dejó de escuchar');
+    expect(changes[0]).toContain('Volvió a recibir avisos');
+    expect(changes[1]).toContain('Dejó de recibir avisos');
   });
 
   it('muestra el último reporte completo: versión, celular, reglas y notas', () => {
@@ -786,7 +786,7 @@ describe('NotifierDiagnosticsModal', () => {
     const fixture = render(notifier());
     const content = text(fixture);
     expect(el(fixture).querySelector('[data-testid="diag-summary"]')?.textContent).toContain(
-      'Sin escuchar',
+      'Sin recibir avisos',
     );
     expect(content).toContain('Android desconectó el acceso a notificaciones de YEP');
     const listenerRow = el(fixture).querySelector('[data-testid="diag-status"] li[data-key="listener"]');
@@ -811,7 +811,7 @@ describe('NotifierDiagnosticsModal', () => {
     const content = text(fixture);
     expect(content).toContain('No pudimos cargar el detalle');
     expect(dlValue(fixture, 'Notificaciones vistas desde el arranque')).toContain('7');
-    expect(content).toContain('Las apps vigiladas no han mostrado notificaciones');
+    expect(content).toContain('YEP aún no recibe notificaciones de las apps configuradas');
     expect(content).toContain('todavía no reporta los contadores del filtro');
     expect(el(fixture).querySelector('[data-testid="diag-self-test"]')?.textContent).toContain(
       'Sin prueba todavía',

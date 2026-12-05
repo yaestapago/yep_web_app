@@ -217,6 +217,10 @@
   white-space: nowrap;
 }
 
+.nav-setup-badge {
+  margin-inline-start: auto;
+}
+
 .nav-group a:hover,
 .nav-subgroup__header:hover,
 .sidebar-actions__item:hover,
@@ -438,6 +442,12 @@ svg {
 
   .sidebar.collapsed .nav-group {
     margin-top: 0;
+  }
+
+  .sidebar.collapsed .nav-setup-badge {
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
+    position: absolute;
   }
 
   .sidebar.collapsed .nav-section {

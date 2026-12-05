@@ -8,7 +8,7 @@ const NOTIFICADOR: HelpArticle = {
   id: 'que-es-un-notificador',
   category: 'notificadores',
   title: 'Qué es un notificador',
-  summary: 'El celular o el correo que escucha los avisos de tu banco.',
+  summary: 'El celular o el correo que recibe los avisos de tu banco.',
   keywords: ['celular', 'telefono', 'escuchar'],
   sections: [
     {
@@ -55,7 +55,7 @@ const CATALOG: HelpCatalog = {
     notificador: {
       id: 'notificador',
       title: 'Notificador',
-      body: 'Escucha tu banco.',
+      body: 'Recibe los avisos de tu banco.',
       article: 'que-es-un-notificador',
     },
   },
@@ -135,5 +135,22 @@ describe('HelpService con el catálogo real', () => {
     expect(ids.every((id) => service.article(id)?.id === id)).toBe(true);
     const grouped = service.articlesByCategory().flatMap((g) => g.articles);
     expect(grouped).toHaveLength(ids.length);
+  });
+
+  it('mantiene «escucha» como palabra de búsqueda del diagnóstico', () => {
+    const service = TestBed.inject(HelpService);
+    expect(service.search('escucha').map((article) => article.id)).toContain(
+      'notificador-no-recibe',
+    );
+  });
+
+  it('abre la guía del notificador de correo con su video', () => {
+    const service = TestBed.inject(HelpService);
+    expect(service.article('notificador-correo')?.sections[0].blocks[0]).toEqual({
+      kind: 'video',
+      src: '/assets/help/yep-notificador-correo.mp4',
+      captions: '/assets/help/yep-notificador-correo.es.vtt',
+      poster: '/assets/help/yep-notificador-correo-poster.jpg',
+    });
   });
 });

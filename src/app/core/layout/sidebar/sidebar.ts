@@ -27,7 +27,9 @@ import {
 import { AuthSessionService } from '../../services/auth-session.service';
 import { ThemeService } from '../../services/theme.service';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
+import { CountBadge } from '../../../shared/ui/count-badge/count-badge';
 import { Select, type SelectOption } from '../../../shared/ui/select/select';
+import { SetupProgressService } from '../../../features/help/setup-progress.service';
 import {
   canAccessBusinessSection,
   canManageBusinesses,
@@ -61,6 +63,7 @@ const ALL_BUSINESS_SECTIONS: BusinessNavItem[] = [
     RouterLink,
     RouterLinkActive,
     Avatar,
+    CountBadge,
     Select,
     LucideBuilding2,
     LucideClipboardList,
@@ -90,6 +93,7 @@ export class Sidebar {
   private readonly router = inject(Router);
   private readonly session = inject(AuthSessionService);
   private readonly theme = inject(ThemeService);
+  private readonly setup = inject(SetupProgressService);
 
   /** Rail colapsado (solo íconos) vs. sidebar completo; controlado por el shell. */
   readonly collapsed = input(false);
@@ -111,6 +115,11 @@ export class Sidebar {
   readonly isSupportUser = this.session.isSupportUser;
   readonly isSuperUser = this.session.isSuperUser;
   readonly isInternalOpsUser = this.session.isInternalOpsUser;
+  protected readonly pendingSetup = this.setup.pending;
+  protected readonly pendingSetupLabel = computed(() => {
+    const count = this.pendingSetup();
+    return count === 1 ? '1 paso pendiente' : `${count} pasos pendientes`;
+  });
   readonly businessOptions = computed<SelectOption[]>(() =>
     this.memberships().map((membership) => ({
       id: membership.businessAccountId,

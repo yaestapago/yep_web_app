@@ -17,6 +17,7 @@ const BLOG_URL = 'https://yaestapago.co/blog';
 @Component({ selector: 'app-setup-checklist', template: '' })
 class SetupChecklistStub {
   readonly businessId = input.required<string | null>();
+  readonly hasNextStep = signal(false);
 }
 
 function whatsappMessage(link: HTMLAnchorElement): string {

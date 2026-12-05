@@ -29,6 +29,14 @@
     </div>
   </div>
 
+  <app-help-video-disclosure
+    class="notifiers-video"
+    [video]="emailNotifierVideo"
+    label="¿Cómo se configura?"
+    playLabel="Mira el video"
+    [waitForMedia]="true"
+  />
+
   <!-- Resumen de estados: solo cuando hay notificadores (cuatro ceros no dicen nada). -->
   @if (statuses().length > 0) {
     <section class="notifiers-summary" aria-label="Resumen de notificadores">
@@ -132,11 +140,11 @@
 
             @if (canManage() || hasDiagnostics(row.notifier)) {
               <div class="notifier-card__actions">
-                <!-- Diagnóstico de escucha: qué ve el celular y si Android lo dejó sordo. -->
+                <!-- Diagnóstico del notificador: qué ve el celular y si Android lo dejó sordo. -->
                 @if (hasDiagnostics(row.notifier)) {
                   <yep-icon-button
                     [icon]="diagnosticsIcon"
-                    label="Diagnóstico de escucha"
+                    label="Diagnóstico del notificador"
                     data-cy="notifier-diagnostics"
                     (clicked)="openDiagnostics(row.notifier)"
                   />
@@ -184,7 +192,7 @@
                     @if (hasDiagnostics(row.notifier)) {
                       <button yepMenuItem (click)="openDiagnostics(row.notifier)">
                         <svg lucideActivity aria-hidden="true"></svg>
-                        Diagnóstico de escucha
+                        Diagnóstico del notificador
                       </button>
                     }
                     <button yepMenuItem (click)="openConfig(row.notifier)">
@@ -372,7 +380,7 @@
                 ' · ' +
                 (account.isActive ? 'Activa' : 'Inactiva')
               "
-              [count]="showKeys ? 'Llaves que escucha esta cuenta' : ''"
+              [count]="showKeys ? 'Llaves por las que recibes avisos' : ''"
               [checked]="accountSelected"
               [disabled]="!!blockedReason && !accountSelected"
               (checkedChange)="toggleAccount(account.id, $event)"
@@ -493,7 +501,7 @@
   (saved)="onConfigSaved($event)"
 />
 
-<!-- Diagnóstico de escucha del celular emparejado (solo lectura) -->
+<!-- Diagnóstico del notificador del celular emparejado (solo lectura) -->
 <app-notifier-diagnostics-modal
   [open]="diagnosticsModalOpen()"
   [notifier]="diagnosticsNotifier()"
