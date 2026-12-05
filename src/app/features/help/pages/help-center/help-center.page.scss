@@ -44,11 +44,16 @@
   max-width: calc(var(--content-max) / 2);
 }
 
+// Mosaico: cada categoría sube a llenar su columna (sin huecos por filas desiguales).
 .help-groups {
-  display: grid;
-  gap: var(--space-4);
-  align-items: start;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--content-max) * 0.3), 1fr));
+  column-gap: var(--space-4);
+  column-width: calc(var(--content-max) * 0.28);
+
+  > * {
+    break-inside: avoid;
+    display: block;
+    margin-block-end: var(--space-4);
+  }
 }
 
 .help-links {
