@@ -1,0 +1,233 @@
+/*
+ * Muñeco de nieve: plano, contorno tinta de 2 px, sin sombras.
+ * z-index 12: encima del contenido y de la topbar (10), por debajo del FAB "Validar pago" (15),
+ * de Zaira (18), del scrim y drawer (20/30) y de modales y menús (1000+): pasa por detrás.
+ */
+:host {
+  display: contents;
+  --snowman-height: calc(var(--space-10) + var(--space-6));
+}
+
+.walker {
+  animation: navidad-walk var(--navidad-walk-ms) linear forwards;
+  bottom: var(--space-1);
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  transform: translateX(-100%);
+  z-index: 12;
+}
+
+.walker--rtl {
+  animation-name: navidad-walk-rtl;
+  transform: translateX(100vw);
+
+  .figure {
+    transform: scaleX(-1);
+  }
+}
+
+.walker--waving {
+  animation-play-state: paused;
+
+  .bob {
+    animation-play-state: paused;
+  }
+
+  .arm-wave {
+    animation: navidad-wave 0.42s ease-in-out infinite alternate;
+  }
+}
+
+.figure {
+  display: block;
+  height: var(--snowman-height);
+  overflow: visible;
+  pointer-events: none;
+  width: calc(var(--snowman-height) * 0.8);
+}
+
+/* Solo el dibujo recibe el clic (para el saludo), no la caja. */
+.bob {
+  animation: navidad-bob 0.55s ease-in-out infinite alternate;
+  cursor: pointer;
+  pointer-events: visiblePainted;
+  transform-box: view-box;
+  transform-origin: 48px 117px;
+}
+
+.snow {
+  fill: var(--navidad-snow);
+  stroke: var(--brand-ink);
+  stroke-width: 2;
+}
+
+.ink {
+  fill: var(--brand-ink);
+}
+
+.carrot {
+  fill: var(--navidad-carrot);
+  stroke: var(--brand-ink);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.mouth {
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.scarf {
+  fill: var(--brand-green);
+  stroke: var(--brand-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.scarf-tail {
+  animation: navidad-flutter 0.8s ease-in-out infinite alternate;
+  transform-box: view-box;
+  transform-origin: 55px 45px;
+}
+
+.pompom {
+  fill: var(--brand-lime);
+  stroke: var(--brand-ink);
+  stroke-width: 2;
+}
+
+.beanie {
+  transform: rotate(-8deg);
+  transform-box: view-box;
+  transform-origin: 48px 21px;
+}
+
+.branch {
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.arm-wave {
+  transform-box: view-box;
+  transform-origin: 62px 54px;
+}
+
+/* Modo oscuro: los brazos y el gorro tinta se perderían sobre el fondo tinta; se delinean claro. */
+:host-context([data-theme='dark']) {
+  .branch {
+    stroke: var(--brand-on-ink-muted);
+  }
+
+  .beanie .ink {
+    stroke: var(--brand-on-ink-muted);
+    stroke-width: 1.5;
+  }
+}
+
+/* Globito al tocarlo: superficie con borde, texto de interfaz. */
+.bubble {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  bottom: calc(100% + var(--space-1));
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  left: 50%;
+  line-height: var(--line-height-snug);
+  padding: var(--space-1) var(--space-2);
+  max-width: calc(var(--space-10) * 4);
+  position: absolute;
+  text-align: center;
+  transform: translateX(-50%);
+  width: max-content;
+}
+
+/* Cerca de un borde (al tocarlo), el globo se abre hacia adentro para no salirse. */
+.bubble--start {
+  left: 0;
+  transform: none;
+}
+
+.bubble--end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+@keyframes navidad-walk {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes navidad-walk-rtl {
+  from {
+    transform: translateX(100vw);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Balanceo al caminar: sube un poco y se mece de lado a lado. */
+@keyframes navidad-bob {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  to {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes navidad-wave {
+  from {
+    transform: rotate(-32deg);
+  }
+
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes navidad-flutter {
+  from {
+    transform: rotate(-4deg);
+  }
+
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+@media (max-width: 640px) {
+  :host {
+    --snowman-height: var(--space-9);
+  }
+
+  .bubble {
+    font-size: var(--font-size-xs);
+    max-width: calc(var(--space-10) * 3.25);
+  }
+}
+
+/* El componente raíz ya no lo monta con reduced-motion; esto es por si acaso. */
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    display: none;
+  }
+}

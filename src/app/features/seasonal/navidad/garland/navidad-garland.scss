@@ -1,0 +1,111 @@
+/*
+ * Guirnalda: ≤ 20 px de alto, encima del contenido pero sin puntero (no tapa clics) y por
+ * debajo de FABs, menús y modales. Bombillos planos con contorno tinta (el papel se ve sobre
+ * fondo claro); sin brillos ni sombras.
+ */
+:host {
+  display: contents;
+}
+
+.garland {
+  display: flex;
+  height: 20px;
+  inset: 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 12;
+}
+
+/* Cada tramo es un cable que cae en U; el bombillo cuelga del punto más bajo. */
+.segment {
+  border-bottom: 1.5px solid var(--color-border-strong);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  flex: 0 0 44px;
+  height: 7px;
+  margin-top: -1px;
+  position: relative;
+}
+
+.bulb {
+  background: var(--brand-green);
+  border: var(--border-width) solid var(--brand-ink);
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  height: 12px;
+  left: calc(50% - 4px);
+  position: absolute;
+  top: 7px;
+  width: 8px;
+
+  /* Casquillo */
+  &::before {
+    background: var(--color-border-strong);
+    border-radius: 1px;
+    content: '';
+    height: 3px;
+    left: calc(50% - 2px);
+    position: absolute;
+    top: -3px;
+    width: 4px;
+  }
+}
+
+.bulb--lime {
+  background: var(--brand-lime);
+}
+
+.bulb--paper {
+  background: var(--navidad-paper);
+}
+
+.bulb--red {
+  background: var(--navidad-red);
+}
+
+/*
+ * Parpadeo «con estilo» (igual a la landing): una ola que recorre la guirnalda de izquierda a
+ * derecha. Cada bombillo se enciende, se mece un poco y baja a media luz; el retraso sale de su
+ * posición (--i). Plano, sin brillos: solo opacidad, escala y giro.
+ */
+.bulb {
+  transform-origin: 50% 0;
+}
+
+.garland--animated .bulb {
+  animation: navidad-chase 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.1s);
+}
+
+@keyframes navidad-chase {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9) rotate(0deg);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  24% {
+    opacity: 1;
+    transform: scale(1) rotate(5deg);
+  }
+
+  36% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  55% {
+    opacity: 0.35;
+    transform: scale(0.9) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland--animated .bulb {
+    animation: none;
+  }
+}

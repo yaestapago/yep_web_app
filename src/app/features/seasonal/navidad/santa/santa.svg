@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 112" width="300" height="112" aria-hidden="true">
+  <!--
+    Santa en su trineo (Navidad de YEP). Plano, contornos tinta 2 px, sin sombras ni degradados.
+    Mira a la derecha (para volar a la izquierda se voltea con scaleX(-1)).
+    Colores: tinta #012E31, verde #09C18D (trineo, collares), lima #BFF06C (moño, chispitas),
+    papel #F4F8F7 (ribetes, barba, saco), rojo #E5484D (traje, nariz del reno),
+    piel #F2C29B y café de reno #A8744F (colores de temporada, no tokens globales).
+    Grupos con id para animar:
+      #trail        chispitas detrás del trineo (titilan, escalonadas)
+      .legs-a/.legs-b  patas de los renos que se alternan al galopar (origen: arriba de cada pata)
+    En fondo tinta: patín, riendas y astas se delinean claro (#C9DDD7).
+    Fuente: frontend/src/app/features/seasonal/navidad/santa/ y landing/app/navidad/santa.tsx.
+  -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Estela de chispitas -->
+    <g id="trail" stroke="#012E31" stroke-width="1.25">
+      <path d="M8 62 L10 57 L12 62 L17 64 L12 66 L10 71 L8 66 L3 64 Z" fill="#BFF06C" />
+      <path d="M24 46 L25.5 42.5 L27 46 L30.5 47.5 L27 49 L25.5 52.5 L24 49 L20.5 47.5 Z" fill="#F4F8F7" />
+      <path d="M22 84 L23.5 80.5 L25 84 L28.5 85.5 L25 87 L23.5 90.5 L22 87 L18.5 85.5 Z" fill="#BFF06C" />
+      <circle cx="38" cy="70" r="2" fill="#F4F8F7" />
+    </g>
+
+    <!-- Riendas: del mitón de Santa a los renos -->
+    <path class="ink-line" d="M128 50 Q168 44 204 52 M204 52 Q236 40 262 46" fill="none" stroke="#012E31" stroke-width="1.5" />
+    <!-- Tiro: del trineo a los renos -->
+    <path class="ink-line" d="M138 74 L186 66 M214 64 L246 58" fill="none" stroke="#012E31" stroke-width="2" />
+
+    <!-- Saco de regalos con moño lima -->
+    <g transform="translate(6 -5)">
+    <path d="M52 56 Q44 40 56 30 L72 30 Q84 40 76 56 Z" fill="#F4F8F7" stroke="#012E31" stroke-width="2" />
+    <path d="M58 30 Q64 26 70 30" fill="none" stroke="#012E31" stroke-width="2" />
+    <path d="M64 30 L55 23 L56 33 Z M64 30 L73 23 L72 33 Z" fill="#BFF06C" stroke="#012E31" stroke-width="1.5" />
+    <circle cx="64" cy="30" r="2.6" fill="#BFF06C" stroke="#012E31" stroke-width="1.5" />
+    </g>
+
+    <!-- Santa -->
+    <path d="M84 60 L86 38 Q98 28 110 36 L114 60 Z" fill="#E5484D" stroke="#012E31" stroke-width="2" />
+    <path d="M106 40 Q118 40 126 48 L122 53 Q114 47 104 48 Z" fill="#E5484D" stroke="#012E31" stroke-width="2" />
+    <rect x="119" y="46" width="6" height="8" rx="2" transform="rotate(-40 122 50)" fill="#F4F8F7" stroke="#012E31" stroke-width="1.5" />
+    <circle cx="128" cy="50" r="3.6" fill="#09C18D" stroke="#012E31" stroke-width="1.5" />
+    <circle cx="101" cy="26" r="9.5" fill="#F2C29B" stroke="#012E31" stroke-width="2" />
+    <path d="M92 27 Q92 44 102 45 Q112 44 111 27 Q106 32 101 32 Q96 32 92 27 Z" fill="#F4F8F7" stroke="#012E31" stroke-width="2" />
+    <path d="M100 31 Q104 28 108 31" fill="none" stroke="#012E31" stroke-width="1.25" />
+    <circle cx="105" cy="24" r="1.5" fill="#012E31" />
+    <circle cx="110" cy="27.5" r="2" fill="#E5484D" stroke="#012E31" stroke-width="1.25" />
+    <!-- Gorro: la punta ondea hacia atrás -->
+    <path d="M91 21 Q92 9 103 9 Q109 10 111 18 Z" fill="#E5484D" stroke="#012E31" stroke-width="2" />
+    <path d="M95 11 Q86 9 82 16" fill="none" stroke="#E5484D" stroke-width="5" />
+    <path d="M95 11 Q86 9 82 16" fill="none" stroke="#012E31" stroke-width="1" />
+    <rect x="89" y="17" width="24" height="6" rx="3" transform="rotate(-6 101 20)" fill="#F4F8F7" stroke="#012E31" stroke-width="2" />
+    <circle cx="81" cy="17.5" r="3.6" fill="#F4F8F7" stroke="#012E31" stroke-width="2" />
+
+    <!-- Trineo -->
+    <path d="M44 72 Q40 44 52 40 Q60 39 60 48 L60 58 L132 58 Q142 58 140 66 L136 78 Q134 86 124 86 L58 86 Q46 86 44 72 Z" fill="#09C18D" stroke="#012E31" stroke-width="2" />
+    <path d="M64 68 L128 68" fill="none" stroke="#012E31" stroke-width="1.5" />
+    <path class="ink-line runner" d="M64 86 L64 98 M122 86 L122 98 M40 98 L136 98 Q150 98 150 88 Q150 81 143 82" fill="none" stroke="#012E31" stroke-width="2.75" />
+
+    <!-- Reno de atrás -->
+    <g transform="translate(160 26)"><g class="deer-bob">
+      <g class="legs-b">
+        <rect x="16" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+        <rect x="38" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      </g>
+      <g class="legs-a">
+        <rect x="22" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+        <rect x="44" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      </g>
+      <path d="M12 40 L6 34" fill="none" stroke="#A8744F" stroke-width="4" />
+      <ellipse cx="31" cy="42" rx="21" ry="10" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M42 38 L50 18 L60 22 L52 44 Z" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M44 34 L54 37" fill="none" stroke="#09C18D" stroke-width="4" />
+      <path class="ink-line antler" d="M52 14 L48 4 M50 9 L44 7 M58 14 L60 3 M59 8 L65 5" fill="none" stroke="#012E31" stroke-width="2" />
+      <ellipse cx="58" cy="19" rx="10" ry="6" transform="rotate(12 58 19)" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M50 14 L45 10 L48 17 Z" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      <circle cx="58" cy="16.5" r="1.4" fill="#012E31" />
+      <circle cx="67" cy="22" r="2.4" fill="#012E31" />
+    </g></g>
+
+    <!-- Reno de adelante (nariz roja) -->
+    <g transform="translate(218 18)"><g class="deer-bob deer-bob--lead">
+      <g class="legs-a">
+        <rect x="16" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+        <rect x="38" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      </g>
+      <g class="legs-b">
+        <rect x="22" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+        <rect x="44" y="44" width="5" height="18" rx="2.5" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      </g>
+      <path d="M12 40 L6 34" fill="none" stroke="#A8744F" stroke-width="4" />
+      <ellipse cx="31" cy="42" rx="21" ry="10" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M42 38 L50 18 L60 22 L52 44 Z" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M44 34 L54 37" fill="none" stroke="#09C18D" stroke-width="4" />
+      <path class="ink-line antler" d="M52 14 L48 4 M50 9 L44 7 M58 14 L60 3 M59 8 L65 5" fill="none" stroke="#012E31" stroke-width="2" />
+      <ellipse cx="58" cy="19" rx="10" ry="6" transform="rotate(12 58 19)" fill="#A8744F" stroke="#012E31" stroke-width="2" />
+      <path d="M50 14 L45 10 L48 17 Z" fill="#A8744F" stroke="#012E31" stroke-width="1.5" />
+      <circle cx="58" cy="16.5" r="1.4" fill="#012E31" />
+      <circle cx="67.5" cy="22" r="3.4" fill="#E5484D" stroke="#012E31" stroke-width="1.5" />
+    </g></g>
+  </g>
+</svg>

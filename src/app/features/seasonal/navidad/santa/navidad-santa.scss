@@ -1,0 +1,298 @@
+/*
+ * Santa en su trineo: plano, contornos tinta, sin sombras.
+ * Se desliza por abajo, por la misma franja que el muñeco (nunca a la vez), sin puntero. z-index 12 como el muñeco: encima del
+ * contenido y de la topbar (10), por debajo del FAB (15), de Zaira (18), del drawer (20/30) y de
+ * los modales (1000+).
+ */
+:host {
+  display: contents;
+  /* ~300 px en escritorio (trineo y renos ~250 px; el resto es la estela). */
+  --santa-width: calc(var(--space-10) * 4.7);
+  /* Dónde está Santa dentro del dibujo (para centrar el globo). */
+  --santa-x: 34%;
+}
+
+.flyer {
+  animation: navidad-fly var(--navidad-fly-ms) linear forwards;
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  /* El patín queda a la misma altura base que los pies del muñeco. */
+  bottom: var(--space-1);
+  transform: translateX(-100%);
+  width: var(--santa-width);
+  z-index: 12;
+}
+
+.flyer--rtl {
+  --santa-x: 66%;
+
+  animation-name: navidad-fly-rtl;
+  transform: translateX(100vw);
+
+  .figure {
+    transform: scaleX(-1);
+  }
+}
+
+/* Saltitos suaves sobre la nieve. */
+.glide {
+  animation: navidad-glide 0.9s ease-in-out infinite alternate;
+}
+
+.figure {
+  display: block;
+  height: auto;
+  /* El dibujo deja aire bajo el patín (y = 98 de 112): se compensa para que toque el piso. */
+  margin-bottom: calc(var(--santa-width) * -0.04);
+  overflow: visible;
+  width: 100%;
+}
+
+/* Colores del dibujo */
+.o {
+  stroke: var(--brand-ink);
+}
+
+.f-red {
+  fill: var(--navidad-red);
+}
+
+.f-paper {
+  fill: var(--navidad-paper);
+}
+
+.f-skin {
+  fill: var(--navidad-skin);
+}
+
+.f-deer {
+  fill: var(--navidad-reindeer);
+}
+
+.f-green {
+  fill: var(--brand-green);
+}
+
+.f-lime {
+  fill: var(--brand-lime);
+}
+
+.f-ink {
+  fill: var(--brand-ink);
+}
+
+.line,
+.line-ink {
+  fill: none;
+  stroke: var(--brand-ink);
+}
+
+.s-red,
+.s-deer,
+.s-green {
+  fill: none;
+}
+
+.s-red {
+  stroke: var(--navidad-red);
+}
+
+.s-deer {
+  stroke: var(--navidad-reindeer);
+}
+
+.s-green {
+  stroke: var(--brand-green);
+}
+
+/* Galope: las patas se alternan y el cuerpo rebota. */
+.deer-bob {
+  animation: navidad-gallop-bob 0.3s ease-in-out infinite alternate;
+}
+
+.deer-bob--lead {
+  animation-delay: -0.15s;
+}
+
+.leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.legs-a .leg {
+  animation: navidad-gallop 0.3s ease-in-out infinite alternate;
+}
+
+.legs-b .leg {
+  animation: navidad-gallop 0.3s ease-in-out infinite alternate-reverse;
+}
+
+/* Chispitas: titilan escalonadas. */
+.trail > * {
+  animation: navidad-sparkle 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.trail > :nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.trail > :nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.trail > :nth-child(4) {
+  animation-delay: -0.45s;
+}
+
+/* Modo oscuro: patín, riendas y astas tinta se perderían sobre el fondo tinta; se delinean claro. */
+:host-context([data-theme='dark']) {
+  .line {
+    stroke: var(--brand-on-ink-muted);
+  }
+}
+
+/* Globo: encima de Santa, mismo estilo que el del muñeco. */
+.bubble {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  left: var(--santa-x);
+  line-height: var(--line-height-snug);
+  padding: var(--space-1) var(--space-2);
+  position: absolute;
+  text-align: center;
+  bottom: calc(100% + var(--space-2));
+  transform: translateX(-50%);
+  width: max-content;
+  /* ~330 px: las frases caben en 2 líneas. */
+  max-width: calc(var(--space-10) * 5.2);
+
+  /* Colita hacia Santa. */
+  &::before {
+    background: var(--color-surface);
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+    border-right: var(--border-width) solid var(--color-border-strong);
+    content: '';
+    height: var(--space-2);
+    left: 50%;
+    position: absolute;
+    top: 100%;
+    transform: translate(-50%, -45%) rotate(45deg);
+    width: var(--space-2);
+  }
+}
+
+/*
+ * Cruce: entra rápido, va despacio por la mitad (mientras habla) y sale acelerando.
+ * Los % de translateX son del ancho del trineo; Santa queda cerca del centro de la pantalla.
+ */
+@keyframes navidad-fly {
+  0% {
+    animation-timing-function: ease-out;
+    transform: translateX(-100%);
+  }
+
+  35% {
+    animation-timing-function: linear;
+    transform: translateX(calc(50vw - 41%));
+  }
+
+  65% {
+    animation-timing-function: ease-in;
+    transform: translateX(calc(50vw - 27%));
+  }
+
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes navidad-fly-rtl {
+  0% {
+    animation-timing-function: ease-out;
+    transform: translateX(100vw);
+  }
+
+  35% {
+    animation-timing-function: linear;
+    transform: translateX(calc(50vw - 59%));
+  }
+
+  65% {
+    animation-timing-function: ease-in;
+    transform: translateX(calc(50vw - 73%));
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes navidad-glide {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+
+  to {
+    transform: translateY(-3px) rotate(0.6deg);
+  }
+}
+
+@keyframes navidad-gallop {
+  from {
+    transform: rotate(-28deg);
+  }
+
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes navidad-gallop-bob {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes navidad-sparkle {
+  from {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@media (max-width: 640px) {
+  :host {
+    /* ~170 px: trineo y renos ~140 px. */
+    --santa-width: calc(var(--space-10) * 2.65);
+  }
+
+  .bubble {
+    font-size: var(--font-size-xs);
+    /* Va despacio por el centro mientras habla: cabe en 2 líneas sin salirse. */
+    max-width: calc(var(--space-10) * 4);
+  }
+}
+
+/* El componente raíz ya no lo monta con reduced-motion; esto es por si acaso. */
+@media (prefers-reduced-motion: reduce) {
+  .flyer {
+    display: none;
+  }
+}
