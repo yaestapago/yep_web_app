@@ -172,20 +172,7 @@ form yep-button {
   }
 }
 
-// Video explicativo y acceso al Centro de ayuda.
-.explainer {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.explainer__title {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-snug);
-  margin: 0;
-}
-
+// Acceso al Centro de ayuda.
 .help-hint {
   align-items: center;
   color: var(--color-text-secondary);

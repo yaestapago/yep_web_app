@@ -18,6 +18,7 @@ import { BusinessAccountsApiService } from '../../../business/services/business-
 import { NotificationRoutingApiService } from '../../../notifications-routing/services/notification-routing-api.service';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
 import { SourceEventsApiService } from '../../../source-events/services/source-events-api.service';
+import { HelpVideo } from '../help-video/help-video';
 import type { HelpArticleId } from '../../content/help.models';
 
 // El API permite filtrar por origen y estado, pero no por notificador o cuenta resuelta.
@@ -94,6 +95,7 @@ const STEPS = [
     Table,
     LucideCircleCheck,
     LucideCircleDashed,
+    HelpVideo,
   ],
   templateUrl: './setup-checklist.html',
   styleUrl: './setup-checklist.scss',
@@ -135,6 +137,40 @@ export class SetupChecklist {
   protected readonly visibleBusinessId = computed(() =>
     this.dismissed() ? undefined : this.ownerBusinessId(),
   );
+
+  /** Video explicativo arriba de los pasos, hasta que el dueño toque «Ya lo vi». */
+  protected readonly explainer = {
+    src: '/assets/help/yep-explicativo.mp4',
+    captions: '/assets/help/yep-explicativo.es.vtt',
+    poster: '/assets/help/yep-explicativo-poster.jpg',
+  };
+
+  protected readonly explainerSeen = linkedSignal(() => {
+    const id = this.ownerBusinessId();
+    if (!id) return true;
+
+    try {
+      return this.document.defaultView?.localStorage.getItem(this.explainerKey(id)) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  protected markExplainerSeen(): void {
+    const id = this.ownerBusinessId();
+    if (id) {
+      try {
+        this.document.defaultView?.localStorage.setItem(this.explainerKey(id), 'true');
+      } catch {
+        // Sin almacenamiento, se oculta durante esta visita.
+      }
+    }
+    this.explainerSeen.set(true);
+  }
+
+  private explainerKey(id: string): string {
+    return `yep:explainer-seen:${id}`;
+  }
 
   protected readonly setup = rxResource({
     params: () => this.visibleBusinessId(),

@@ -13,6 +13,7 @@ const BUSINESS_ID = 'checklist-business';
 const OTHER_BUSINESS_ID = 'other-checklist-business';
 const STORAGE_KEY = `yep:setup-checklist:dismissed:${BUSINESS_ID}`;
 const OTHER_STORAGE_KEY = `yep:setup-checklist:dismissed:${OTHER_BUSINESS_ID}`;
+const EXPLAINER_KEY = `yep:explainer-seen:${BUSINESS_ID}`;
 const PAYMENT = {
   sourceType: 'EMAIL_GMAIL',
   status: 'processed',
@@ -34,6 +35,7 @@ describe('SetupChecklist', () => {
   beforeEach(() => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(OTHER_STORAGE_KEY);
+    localStorage.removeItem(EXPLAINER_KEY);
     activeId.set(BUSINESS_ID);
     membership.set({ businessAccountId: BUSINESS_ID, role: 'account_owner' });
     TestBed.configureTestingModule({
@@ -60,6 +62,7 @@ describe('SetupChecklist', () => {
     http.verify();
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(OTHER_STORAGE_KEY);
+    localStorage.removeItem(EXPLAINER_KEY);
   });
 
   function mount(id = BUSINESS_ID): void {
@@ -174,6 +177,23 @@ describe('SetupChecklist', () => {
       '/help/avisos-whatsapp',
       '/help/panel-de-control',
     ]);
+  });
+
+  it('muestra el video explicativo hasta que el dueño toca «Ya lo vi»', async () => {
+    mount();
+    data({ ...completedData(), events: [] });
+    await renderResult();
+
+    expect(view.querySelector('[data-cy="setup-explainer"] app-help-video')).not.toBeNull();
+    const seen = Array.from(view.querySelectorAll<HTMLButtonElement>('yep-button button')).find(
+      (button) => button.textContent?.trim() === 'Ya lo vi',
+    );
+    seen?.click();
+    render();
+
+    expect(view.querySelector('[data-cy="setup-explainer"]')).toBeNull();
+    expect(localStorage.getItem(EXPLAINER_KEY)).toBe('true');
+    expect(view.querySelector('table')).not.toBeNull();
   });
 
   it('deja pendiente un notificador desactivado o sin señal reciente', async () => {

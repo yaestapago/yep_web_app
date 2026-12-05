@@ -23,6 +23,29 @@
         </yep-button>
       </yep-state>
     } @else if (status && !status.complete) {
+      @if (!explainerSeen()) {
+        <section
+          class="explainer"
+          aria-labelledby="setup-explainer-title"
+          data-cy="setup-explainer"
+        >
+          <div class="explainer__head">
+            <h3 class="explainer__title" id="setup-explainer-title">
+              Antes de empezar: así funciona YEP
+            </h3>
+            <yep-button variant="ghost" size="sm" (clicked)="markExplainerSeen()">
+              Ya lo vi
+            </yep-button>
+          </div>
+          <app-help-video
+            [src]="explainer.src"
+            [captions]="explainer.captions"
+            [poster]="explainer.poster"
+            label="Video: cómo funciona YEP"
+            (unavailable)="explainerSeen.set(true)"
+          />
+        </section>
+      }
       <div class="yep-table-wrap">
         <table yepTable density="compact" aria-label="Pasos para configurar tu negocio">
           <thead>

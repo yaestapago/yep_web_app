@@ -134,7 +134,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               '**Cuentas bancarias**: dónde te llega la plata, con tus llaves Bre-B.',
               '**Notificadores**: quién le cuenta a YEP. Empieza por el de correo.',
               '**Alertas WhatsApp**: a quién le avisa YEP.',
-              '**Suscripción**: 8 días de prueba gratis y luego un plan.',
+              '**Suscripción**: el plan que elijas según el tamaño de tu negocio.',
             ],
           },
           {
@@ -160,7 +160,6 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
       'que me falta',
       'checklist',
       'onboarding',
-      'prueba gratis',
       'primer pago',
     ],
     sections: [
@@ -169,7 +168,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
           EXPLAINER_VIDEO,
           {
             kind: 'p',
-            text: 'Al crear tu negocio ya quedan listas tu primera sede y la prueba gratis de 8 días. Te falta esto, en este orden. Lo hace el dueño del negocio:',
+            text: 'Al crear tu negocio ya queda lista tu primera sede. Te falta esto, en este orden. Lo hace el dueño del negocio:',
           },
           {
             kind: 'steps',
@@ -179,7 +178,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
               '**Haz una prueba.** Pide que te manden un pago pequeño y mira que aparezca en **Panel de control**.',
               '**Activa las alertas de WhatsApp.** Vienen apagadas, también para ti. Se activan en Negocio → **Alertas WhatsApp**.',
               '**Suma a tu equipo**, si lo tienes: Negocio → **Empleados** → **Agregar usuario**.',
-              '**Elige un plan** antes de que terminen los 8 días: **Más opciones** → **Suscripción**.',
+              '**Elige tu plan** en **Más opciones** → **Suscripción**. Desde $ 30.000 al mes.',
             ],
           },
           {
@@ -1478,15 +1477,17 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
   suscripcion: {
     id: 'suscripcion',
     category: 'cuenta',
-    title: 'Prueba gratis y planes',
+    title: 'Planes y precios',
     summary:
-      'La prueba de 8 días, cómo elegir un plan y qué pasa si el pago no llega a tiempo.',
+      'Cuánto cuesta cada plan, qué trae, cómo elegirlo y qué pasa si el pago no llega a tiempo.',
     keywords: [
       'plan',
       'planes',
       'suscripcion',
       'precio',
-      'prueba gratis',
+      'precios',
+      'cuanto cuesta',
+      'valor',
       'basic',
       'medium',
       'pro',
@@ -1498,15 +1499,24 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     ],
     sections: [
       {
-        heading: 'Prueba gratis',
+        heading: 'Precios',
         blocks: [
+          {
+            kind: 'p',
+            text: 'Precios mensuales en pesos colombianos. En todos los planes ver los pagos en el panel no tiene límite.',
+          },
           {
             kind: 'list',
             items: [
-              'Todo negocio nuevo tiene **8 días de prueba gratis**, una sola vez. No pide tarjeta ni pago.',
-              'Trae 1 sede, 2 usuarios, 2 cuentas bancarias y 100 avisos de WhatsApp.',
-              'Ves cuándo termina en **Más opciones** → **Suscripción**.',
+              '**Basic — $ 30.000 al mes.** 1 sede, 2 usuarios, 2 cuentas bancarias, 900 avisos de WhatsApp al mes e historial de 30 días.',
+              '**Medium — $ 50.000 al mes.** 2 sedes, 4 usuarios, 3 cuentas bancarias, 2.000 avisos de WhatsApp al mes e historial de 90 días.',
+              '**Pro — $ 90.000 al mes.** 5 sedes, 8 usuarios, 4 cuentas bancarias, 4.000 avisos de WhatsApp al mes, historial de 180 días y soporte prioritario.',
+              '**Pro+ — a la medida.** Para varios negocios, más de 5.000 avisos de WhatsApp o integraciones. Escríbenos para cotizarlo.',
             ],
+          },
+          {
+            kind: 'tip',
+            text: 'También puedes pagar el año: el precio de cada ciclo aparece al elegir el plan en **Planes disponibles**.',
           },
         ],
       },
@@ -1517,7 +1527,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             kind: 'steps',
             items: [
               'Ve a **Más opciones** → **Suscripción** → **Planes disponibles**.',
-              'Para **Basic**, **Medium** o **Pro**, toca **Solicitar cambio** o **Elegir este plan** si terminó tu prueba. Para **Pro+**, toca **Contáctanos** para cotizarlo.',
+              'Para **Basic**, **Medium** o **Pro**, toca **Solicitar cambio** o **Elegir este plan**. Para **Pro+**, toca **Contáctanos** para cotizarlo.',
               'Elige el ciclo, **Mensual** o **Anual**, y toca **Enviar solicitud**. La pantalla muestra el precio del ciclo que elijas.',
               'Si la solicitud genera una cuenta de cobro, págala y repórtala en **Cuentas de cobro**.',
             ],
@@ -1533,7 +1543,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
         blocks: [
           {
             kind: 'p',
-            text: 'Los planes se diferencian en sedes, usuarios, cuentas bancarias, avisos de WhatsApp al mes e historial. En todos, ver los pagos en el panel no tiene límite. Los precios y lo que trae cada uno están en **Planes disponibles**.',
+            text: 'Empieza por cuántas sedes y personas usan YEP, y cuántos avisos de WhatsApp necesitas al mes. Si dudas, empieza con uno y súbelo cuando lo necesites.',
           },
           {
             kind: 'p',
