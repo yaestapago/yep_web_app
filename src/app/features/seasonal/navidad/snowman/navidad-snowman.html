@@ -1,0 +1,40 @@
+@if (phase() !== 'idle') {
+  <div
+    class="walker"
+    [class.walker--rtl]="direction() === 'rtl'"
+    [class.walker--waving]="phase() === 'waving'"
+    [style.--navidad-walk-ms]="walkMs() + 'ms'"
+  >
+    @if (bubble()) {
+      <span class="bubble">¡Felices fiestas!</span>
+    }
+    <!-- Mismo dibujo que snowman.svg (copiado en docs/design-system/navidad/ para la landing). -->
+    <svg class="figure" viewBox="0 0 96 120" focusable="false" (click)="greet()">
+      <g class="bob">
+        <g class="branch">
+          <path d="M34 54 L13 42 M19 45.5 L17 37 M16.5 43.5 L9 45" />
+        </g>
+        <g class="branch arm-wave">
+          <path d="M62 54 L83 42 M77 45.5 L79 37 M79.5 43.5 L87 45" />
+        </g>
+        <circle class="snow" cx="48" cy="93" r="24" />
+        <circle class="snow" cx="48" cy="59" r="17" />
+        <circle class="ink" cx="48" cy="56" r="2" />
+        <circle class="ink" cx="48" cy="66" r="2" />
+        <circle class="ink" cx="48" cy="86" r="2.2" />
+        <circle class="snow" cx="48" cy="30" r="14" />
+        <circle class="ink" cx="43" cy="30.5" r="2" />
+        <circle class="ink" cx="53" cy="30.5" r="2" />
+        <path class="carrot" d="M48 34.5 L60 36.8 L48 38.8 Z" />
+        <path class="mouth" d="M44 40 Q48 42.2 52 40" />
+        <path class="scarf scarf-tail" d="M52 45 L59 45 L61.5 62 L54 61 Z M55.5 61.2 L55 64.5 M59 61.8 L59 65" />
+        <rect class="scarf" x="35" y="41" width="26" height="7" rx="3.5" />
+        <g class="beanie">
+          <path class="ink" d="M34 23 C34 7 62 7 62 23 Z" />
+          <rect class="ink" x="32" y="19" width="32" height="6" rx="3" />
+          <circle class="pompom" cx="48" cy="8.5" r="4.5" />
+        </g>
+      </g>
+    </svg>
+  </div>
+}

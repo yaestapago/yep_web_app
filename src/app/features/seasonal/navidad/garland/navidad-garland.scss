@@ -1,0 +1,92 @@
+/*
+ * Guirnalda: ≤ 20 px de alto, encima del contenido pero sin puntero (no tapa clics) y por
+ * debajo de FABs, menús y modales. Bombillos planos con contorno tinta (el papel se ve sobre
+ * fondo claro); sin brillos ni sombras.
+ */
+:host {
+  display: contents;
+}
+
+.garland {
+  display: flex;
+  height: 20px;
+  inset: 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 12;
+}
+
+/* Cada tramo es un cable que cae en U; el bombillo cuelga del punto más bajo. */
+.segment {
+  border-bottom: 1.5px solid var(--color-border-strong);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  flex: 0 0 44px;
+  height: 7px;
+  margin-top: -1px;
+  position: relative;
+}
+
+.bulb {
+  background: var(--brand-green);
+  border: var(--border-width) solid var(--brand-ink);
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  height: 12px;
+  left: calc(50% - 4px);
+  position: absolute;
+  top: 7px;
+  width: 8px;
+
+  /* Casquillo */
+  &::before {
+    background: var(--color-border-strong);
+    border-radius: 1px;
+    content: '';
+    height: 3px;
+    left: calc(50% - 2px);
+    position: absolute;
+    top: -3px;
+    width: 4px;
+  }
+}
+
+.bulb--lime {
+  background: var(--brand-lime);
+}
+
+.bulb--paper {
+  background: var(--navidad-paper);
+}
+
+.bulb--red {
+  background: var(--navidad-red);
+}
+
+.garland--animated .bulb {
+  animation: navidad-twinkle 3.2s ease-in-out infinite;
+}
+
+.garland--animated .segment:nth-child(3n + 2) .bulb {
+  animation-delay: -1.1s;
+}
+
+.garland--animated .segment:nth-child(3n) .bulb {
+  animation-delay: -2.2s;
+}
+
+@keyframes navidad-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland--animated .bulb {
+    animation: none;
+  }
+}
