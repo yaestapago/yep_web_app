@@ -18,7 +18,6 @@ export type HelpArticleId =
   // Notificadores
   | 'que-es-un-notificador'
   | 'notificador-celular'
-  | 'notificador-escritorio'
   | 'notificador-correo'
   | 'correo-gmail'
   | 'correo-outlook'

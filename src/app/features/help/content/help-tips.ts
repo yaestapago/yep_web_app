@@ -21,13 +21,13 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'notificador-estado': {
     id: 'notificador-estado',
     title: 'Estado del notificador',
-    body: '**En línea** indica que el dispositivo reportó hace poco y **Escuchando** que también está leyendo avisos. Por defecto, pasa a **Con retraso** tras 5 minutos sin señal y a **Fuera de línea** tras 15, según la configuración del equipo. Revisa la conexión y abre YEP Notifyer en el celular o revisa **Vínculo con Windows** si usas escritorio.',
+    body: '**En línea** indica que el dispositivo reportó hace poco y **Escuchando** que también está leyendo avisos. Por defecto, pasa a **Con retraso** tras 5 minutos sin señal y a **Fuera de línea** tras 15, según la configuración del equipo. Revisa la conexión y abre YEP Notifyer en el celular.',
     article: 'notificador-no-recibe',
   },
   'notificador-ultima-senal': {
     id: 'notificador-ultima-senal',
     title: 'Última señal',
-    body: 'Es la última vez que el dispositivo le reportó a YEP, incluso si no llegaron pagos. Si hace rato no reporta, revisa internet y abre YEP Notifyer, o revisa Windows y **Vínculo con Windows** si es de escritorio.',
+    body: 'Es la última vez que el dispositivo le reportó a YEP, incluso si no llegaron pagos. Si hace rato no reporta, revisa que el celular tenga internet y abre YEP Notifyer.',
     article: 'notificador-no-recibe',
   },
   'notificador-correo-alias': {

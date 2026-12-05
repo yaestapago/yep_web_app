@@ -278,7 +278,6 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     related: [
       'notificador-correo',
       'notificador-celular',
-      'notificador-escritorio',
       'notificador-no-recibe',
     ],
   },
@@ -371,57 +370,6 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
       },
     ],
     related: ['que-es-un-notificador', 'notificador-no-recibe', 'notificador-correo'],
-  },
-
-  'notificador-escritorio': {
-    id: 'notificador-escritorio',
-    category: 'notificadores',
-    title: 'Notificador de escritorio (Windows)',
-    summary:
-      'Ya no se pueden crear notificadores de computador. Para el computador, usa el de correo.',
-    keywords: [
-      'escritorio',
-      'computador',
-      'pc',
-      'windows',
-      'phone link',
-      'vinculo con windows',
-      'desktop',
-      'iphone',
-    ],
-    sections: [
-      {
-        blocks: [
-          {
-            kind: 'p',
-            text: 'El notificador de escritorio es una app de Windows que lee las notificaciones del celular reflejadas en el computador con Vínculo con Windows (Phone Link). Hoy **no se puede crear uno nuevo**: en **Nuevo notificador** solo salen **Correo** y **Teléfono**.',
-          },
-          {
-            kind: 'p',
-            text: 'Si quieres que los pagos lleguen sin depender de un celular, usa el **notificador de correo**: se configura una vez en tu correo y no hace falta dejar el computador prendido.',
-          },
-          {
-            kind: 'tip',
-            text: 'Para **ver** tus pagos en el computador no necesitas ningún notificador: entra a YEP desde el navegador y abre **Panel de control**.',
-          },
-        ],
-      },
-      {
-        heading: 'Si ya tienes uno funcionando',
-        blocks: [
-          {
-            kind: 'list',
-            items: [
-              'Sigue apareciendo en **Notificadores** con el ícono de monitor, y lo puedes pausar, editar o eliminar.',
-              'Necesita Windows, Vínculo con Windows enlazado a tu celular y la app abierta. Lo que llega con la app cerrada no se recupera: deja activado **Iniciar con Windows**.',
-              'Con iPhone, la conexión por Bluetooth se corta con facilidad. Es mejor el de correo.',
-              'Si tienes dudas con esa app, escríbele al soporte de YEP.',
-            ],
-          },
-        ],
-      },
-    ],
-    related: ['notificador-correo', 'que-es-un-notificador'],
   },
 
   'notificador-correo': {
@@ -760,7 +708,6 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             items: [
               '**En línea**: el dispositivo reportó hace poco. **Escuchando**: además está leyendo avisos.',
               'Por defecto, **Con retraso** aparece tras 5 minutos sin señal y **Fuera de línea** tras 15. Los tiempos pueden variar según el equipo. **Con retraso** también puede indicar un problema de escucha en Android.',
-              'Si usas un notificador de escritorio, revisa la conexión de Windows y que **Vínculo con Windows** siga conectado al celular.',
             ],
           },
         ],
