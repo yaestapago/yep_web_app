@@ -155,3 +155,30 @@ describe('BusinessNotifiersSection — preguntarle a Zaira', () => {
     expect(chat.ask.mock.calls[0][1].presetId).toBe('configurar-correos');
   });
 });
+
+describe('BusinessNotifiersSection — ayuda en video y notificador Android', () => {
+  it('muestra dos tarjetas de video y el botón para pedir el notificador Android', () => {
+    const { fixture } = setup([]);
+    const root = fixture.nativeElement as HTMLElement;
+    const videos = Array.from(
+      root.querySelectorAll<HTMLElement>('.notifiers-videos app-help-video-disclosure'),
+    );
+
+    expect(videos.map((video) => video.querySelector('video')?.getAttribute('src'))).toEqual([
+      '/assets/help/yep-notificador-correo.mp4',
+      '/assets/help/yep-notificador-celular.mp4',
+    ]);
+    expect(videos[0].textContent).toContain('¿Cómo se configura el notificador de correo?');
+    expect(videos[0].textContent).toContain('Mira el paso a paso · 1:27');
+    expect(videos[1].textContent).toContain('¿Cómo conecto un celular Android?');
+    expect(videos[1].textContent).toContain('Mira el paso a paso · 1:02');
+
+    const request = root.querySelector('.notifiers-help app-android-notifier-request button');
+    expect(request?.textContent).toContain('Pedir notificador Android');
+    const primary = Array.from(root.querySelectorAll('.section-toolbar yep-button')).find((b) =>
+      b.textContent?.includes('Nuevo notificador'),
+    );
+    expect(primary).toBeTruthy();
+    expect(root.querySelector('.section-toolbar app-android-notifier-request')).toBeNull();
+  });
+});

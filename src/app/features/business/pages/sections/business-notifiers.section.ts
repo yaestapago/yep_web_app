@@ -79,8 +79,9 @@ import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
+import { AndroidNotifierRequest } from '../../../help/components/android-notifier-request/android-notifier-request';
 import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
-import { EMAIL_NOTIFIER_VIDEO } from '../../../help/content/help-videos';
+import { ANDROID_NOTIFIER_VIDEO, EMAIL_NOTIFIER_VIDEO } from '../../../help/content/help-videos';
 
 interface NotifierKindOption {
   value: NotifierKind;
@@ -125,6 +126,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
   selector: 'app-business-notifiers-section',
   imports: [
     HelpTip,
+    AndroidNotifierRequest,
     HelpVideoDisclosure,
     DatePipe,
     ReactiveFormsModule,
@@ -170,6 +172,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
 })
 export class BusinessNotifiersSection implements OnInit {
   protected readonly emailNotifierVideo = EMAIL_NOTIFIER_VIDEO;
+  protected readonly androidNotifierVideo = ANDROID_NOTIFIER_VIDEO;
   private readonly notifiersApi = inject(NotifiersApiService);
   private readonly businessApi = inject(BusinessAccountsApiService);
   private readonly banksApi = inject(BanksApiService);

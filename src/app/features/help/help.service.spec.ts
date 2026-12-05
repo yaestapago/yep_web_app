@@ -146,7 +146,7 @@ describe('HelpService con el catálogo real', () => {
 
   it('abre la guía del notificador de correo con su video', () => {
     const service = TestBed.inject(HelpService);
-    expect(service.article('notificador-correo')?.sections[0].blocks[0]).toEqual({
+    expect(service.article('notificador-correo')?.sections[0].blocks[0]).toMatchObject({
       kind: 'video',
       src: '/assets/help/yep-notificador-correo.mp4',
       captions: '/assets/help/yep-notificador-correo.es.vtt',

@@ -120,7 +120,7 @@ export const HELP_TIPS: Record<HelpTipId, HelpTip> = {
   'aviso-whatsapp': {
     id: 'aviso-whatsapp',
     title: 'Alertas de WhatsApp',
-    body: 'YEP avisa por WhatsApp a tu equipo para que no tengas que confirmar cada pago. Elige las cuentas para cada persona con celular en su perfil. Si tiene turnos, solo recibe avisos durante su turno.',
+    body: 'YEP avisa por WhatsApp a tu equipo para que no tengas que confirmar cada pago. Elige las cuentas para cada persona con celular en su perfil. Si desmarcas todas las llaves de una cuenta, solo recibe los pagos directos (sin llave). Si tiene turnos, solo recibe avisos durante su turno.',
     article: 'avisos-whatsapp',
   },
   'nit-negocio': {

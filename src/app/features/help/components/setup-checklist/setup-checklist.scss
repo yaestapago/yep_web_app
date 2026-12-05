@@ -60,6 +60,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  // Los pasos se acomodan según el ancho de la lista (no de la ventana, que incluye el menú).
+  container: setup-steps / inline-size;
 }
 
 .setup__tools:has(> :not([hidden])) + .setup-steps {
@@ -153,10 +155,12 @@
 }
 
 .step-video {
-  grid-column: 2 / -1;
+  --help-video-actions-alignment: flex-end;
+  --help-video-panel-column: 2 / -1;
 }
 
-@media (max-width: 768px) {
+// Si no caben título y acciones en una fila, las acciones bajan debajo del título.
+@container setup-steps (max-width: 56rem) {
   .setup-step {
     grid-template-columns: auto minmax(0, 1fr);
     padding-inline: var(--space-2);
@@ -166,11 +170,20 @@
     grid-column: 2;
     justify-content: flex-start;
   }
+
+  .step-video {
+    --help-video-actions-alignment: flex-start;
+    --help-video-actions-column: 2;
+  }
 }
 
-@media (max-width: 480px) {
-  .step-actions,
-  .step-video {
+@container setup-steps (max-width: 26rem) {
+  .step-actions {
     grid-column: 1 / -1;
+  }
+
+  .step-video {
+    --help-video-actions-column: 1 / -1;
+    --help-video-panel-column: 1 / -1;
   }
 }

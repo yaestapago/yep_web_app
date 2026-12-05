@@ -77,7 +77,7 @@
                       }
                     </div>
                   </div>
-                  <div class="step-actions">
+                  <ng-template #stepActions>
                     <a
                       yepButton
                       [variant]="isNext ? 'primary' : 'secondary'"
@@ -96,16 +96,23 @@
                     >
                       ¿Cómo se hace?
                     </a>
-                  </div>
-                  @if (step.section === 'notifiers') {
+                  </ng-template>
+                  @if (stepVideos[step.section]; as video) {
+                    <!-- Sin miniatura: «▶ Ver video · 1:27» junto a «¿Cómo se hace?»; el video abre debajo del paso. -->
                     <app-help-video-disclosure
                       class="step-video"
-                      [video]="emailNotifierVideo"
-                      label="Cómo se configura el notificador de correo"
-                      playLabel="Mira el paso a paso"
-                      duration="1:27"
-                      [waitForMedia]="true"
-                    />
+                      variant="inline"
+                      [video]="video"
+                      [label]="video.title"
+                      [duration]="video.duration"
+                      [waitForMedia]="video.waitForMedia"
+                    >
+                      <ng-container [ngTemplateOutlet]="stepActions" />
+                    </app-help-video-disclosure>
+                  } @else {
+                    <div class="step-actions">
+                      <ng-container [ngTemplateOutlet]="stepActions" />
+                    </div>
                   }
                 </li>
               }

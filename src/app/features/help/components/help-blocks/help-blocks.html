@@ -35,8 +35,12 @@
         [src]="block.src"
         [captions]="block.captions"
         [poster]="block.poster"
-        [label]="articleTitle() ? 'Video: ' + articleTitle() : 'Video'"
+        [label]="block.title || (articleTitle() ? 'Video: ' + articleTitle() : 'Video')"
+        [waitForMedia]="block.waitForMedia ?? false"
       />
+    }
+    @case ('android-request') {
+      <app-android-notifier-request />
     }
   }
 }

@@ -42,6 +42,8 @@ import { Table } from '../../../../shared/ui/table/table';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
+import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
+import { EMPLOYEES_VIDEO } from '../../../help/content/help-videos';
 
 const DIRECT_ACCOUNT_FILTER_PREFIX = 'direct-account:';
 
@@ -72,6 +74,7 @@ const DEFAULT_SECTION_ACCESS: SectionAccess = {
   selector: 'app-business-employees-section',
   imports: [
     HelpTip,
+    HelpVideoDisclosure,
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
@@ -103,6 +106,7 @@ const DEFAULT_SECTION_ACCESS: SectionAccess = {
   styleUrls: ['./business-sections.scss', './business-employees.section.scss'],
 })
 export class BusinessEmployeesSection implements OnInit {
+  protected readonly employeesVideo = EMPLOYEES_VIDEO;
   private readonly businessApi = inject(BusinessAccountsApiService);
   private readonly session = inject(AuthSessionService);
   private readonly destroyRef = inject(DestroyRef);

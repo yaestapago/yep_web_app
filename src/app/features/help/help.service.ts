@@ -51,6 +51,7 @@ function blockText(block: HelpBlock): string {
     case 'list':
       return block.items.join(' ');
     case 'video':
+    case 'android-request':
       return '';
   }
 }

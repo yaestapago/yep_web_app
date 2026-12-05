@@ -12,6 +12,32 @@
   gap: var(--space-3);
 }
 
+:host(.video-disclosure-host--inline),
+.video-disclosure--inline {
+  display: contents;
+}
+
+// Variante inline: el host y su envoltura no generan caja, así las acciones y el panel
+// se acomodan en la grilla del padre (columnas vía --help-video-*).
+.video-disclosure__actions {
+  align-items: center;
+  column-gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: var(--help-video-actions-column, auto);
+  justify-content: var(--help-video-actions-alignment, flex-start);
+  min-inline-size: 0;
+  row-gap: var(--space-1);
+}
+
+.video-disclosure__inline-label {
+  color: var(--color-primary-strong);
+}
+
+.video-disclosure--inline > .video-disclosure__panel {
+  grid-column: var(--help-video-panel-column, 1 / -1);
+}
+
 // Fila compacta: un solo botón con miniatura, título y acción.
 .video-disclosure__trigger {
   align-items: center;

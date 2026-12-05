@@ -6,9 +6,23 @@
   gap: var(--space-2);
 }
 
-// La fila del video ya es su propia tarjeta: sin caja extra alrededor.
-.notifiers-video:not([hidden]) {
-  display: block;
+/* ---------- Ayuda: videos y pedido del notificador Android ---------- */
+.notifiers-help {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.notifiers-videos:has(> :not([hidden])) {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-10) * 5)), 1fr));
+}
+
+.notifiers-videos:not(:has(> :not([hidden]))),
+.notifiers-help:not(:has(app-android-notifier-request, app-help-video-disclosure:not([hidden]))) {
+  display: none;
 }
 
 /* ---------- Resumen: 4 KPI sobre el fondo, sin tarjeta contenedora ---------- */

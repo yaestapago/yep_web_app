@@ -1,5 +1,11 @@
 import type { HelpArticle, HelpArticleId, HelpCategory } from './help.models';
-import { EMAIL_NOTIFIER_VIDEO, EXPLAINER_VIDEO } from './help-videos';
+import {
+  ANDROID_NOTIFIER_VIDEO,
+  EMAIL_NOTIFIER_VIDEO,
+  EMPLOYEES_VIDEO,
+  EXPLAINER_VIDEO,
+  WHATSAPP_ALERTS_VIDEO,
+} from './help-videos';
 
 /**
  * Guías del Centro de ayuda. Cada afirmación sale del código (web, backend,
@@ -303,17 +309,21 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     ],
     sections: [
       {
+        blocks: [ANDROID_NOTIFIER_VIDEO],
+      },
+      {
         heading: 'Qué necesitas',
         blocks: [
           {
             kind: 'list',
             items: [
               'Un celular **Android** donde te lleguen los SMS o las notificaciones del banco. En iPhone no funciona.',
-              'La app **YEP Notifyer**. Hoy se pide al equipo de YEP por WhatsApp.',
+              'La app **YEP Notifyer**. Toca **Pedir notificador Android** para pedirla por WhatsApp.',
               'Al menos una cuenta activa en **Cuentas bancarias**.',
               'Que el celular quede prendido y con internet. La app recibe los avisos aunque no esté abierta.',
             ],
           },
+          { kind: 'android-request' },
         ],
       },
       {
@@ -918,6 +928,9 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     ],
     sections: [
       {
+        blocks: [EMPLOYEES_VIDEO],
+      },
+      {
         heading: 'Roles',
         blocks: [
           {
@@ -1049,6 +1062,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
     sections: [
       {
         blocks: [
+          WHATSAPP_ALERTS_VIDEO,
           {
             kind: 'p',
             text: 'YEP avisa por WhatsApp a tu equipo cuando llega un pago, así no tienes que confirmarlo tú. Elige quién recibe avisos. Si tiene turnos, solo le llegan durante su turno.',
@@ -1107,7 +1121,7 @@ export const HELP_ARTICLES: Record<HelpArticleId, HelpArticle> = {
             items: [
               'Un empleado con turnos en **Horarios** solo recibe avisos durante su turno.',
               'Una cuenta nueva no entra sola: márcala.',
-              'Si eliges llaves, sigues recibiendo los pagos directos. La selección se aplica a los pagos con llave. Hoy la configuración de una cuenta con llaves incluye avisos de al menos una llave.',
+              'Si eliges llaves, sigues recibiendo los pagos directos: la selección solo filtra los pagos con llave. Si desmarcas todas las llaves de una cuenta, queda en **Solo pagos directos (sin llave)**; para volver, toca **Todas las llaves**.',
               'Lo que un empleado recibe por WhatsApp y lo que ve en el panel se configuran por separado.',
               'Los avisos que no salieron (por cuota agotada o negocio bloqueado) no se reenvían después.',
             ],

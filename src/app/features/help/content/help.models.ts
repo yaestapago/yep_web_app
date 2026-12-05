@@ -85,7 +85,15 @@ export type HelpBlock =
   | { kind: 'list'; items: string[] }
   | { kind: 'tip'; text: string }
   | { kind: 'warning'; text: string }
-  | { kind: 'video'; src: string; captions?: string; poster?: string };
+  | {
+      kind: 'video';
+      src: string;
+      captions?: string;
+      poster?: string;
+      title?: string;
+      waitForMedia?: boolean;
+    }
+  | { kind: 'android-request' };
 
 export interface HelpSection {
   heading?: string;

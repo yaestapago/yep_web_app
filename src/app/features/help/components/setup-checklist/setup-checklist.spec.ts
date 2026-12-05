@@ -249,21 +249,48 @@ describe('SetupChecklist', () => {
     expect(explainerButton().textContent).toContain('Ya lo vi');
   });
 
-  it('ofrece el video del notificador cuando está disponible y lo oculta si falla', async () => {
+  it.each([
+    ['yep-notificador-correo', '1:27'],
+    ['yep-equipo', '0:44'],
+    ['yep-whatsapp', '0:44'],
+  ])('ofrece %s junto a la guía del paso cuando está disponible', async (asset, duration) => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     mount();
     data();
     await renderResult();
 
-    const slot = view.querySelector<HTMLElement>('.step-video')!;
-    const video = slot.querySelector('video')!;
-    expect(video.getAttribute('src')).toBe('/assets/help/yep-notificador-correo.mp4');
-    expect(slot.hidden).toBe(true);
+    const video = view.querySelector(`.step-video video[src="/assets/help/${asset}.mp4"]`)!;
+    const slot = video.closest('.step-video')!;
+    const guide = slot.querySelector('.guide-link')!;
+    const trigger = () => slot.querySelector('button');
+    expect(guide.textContent).toContain('¿Cómo se hace?');
+    expect(trigger()).toBeNull();
+    expect(slot.querySelector('img')).toBeNull();
+    expect(video.querySelector('track')?.hasAttribute('default')).toBe(false);
+
     video.dispatchEvent(new Event('loadedmetadata'));
     render();
-    expect(slot.hidden).toBe(false);
+    const button = trigger()!;
+    const panel = view.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!;
+    expect(button.textContent).toContain(`Ver video · ${duration}`);
+    expect(button.closest('.video-disclosure__actions')).toBe(guide.parentElement);
+    expect(panel.hidden).toBe(true);
+    button.click();
+    render();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+    expect(play).toHaveBeenCalledOnce();
+    button.click();
+    render();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    expect(pause).toHaveBeenCalledOnce();
+
     video.dispatchEvent(new Event('error'));
     render();
-    expect(slot.hidden).toBe(true);
+    expect(trigger()).toBeNull();
+    expect(slot.querySelector('.guide-link')).toBe(guide);
   });
 
   it('deja pendiente un notificador desactivado o sin señal reciente', async () => {

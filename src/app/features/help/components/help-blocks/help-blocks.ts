@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LucideLightbulb, LucideTriangleAlert } from '@lucide/angular';
 
 import type { HelpBlock } from '../../content/help.models';
+import { AndroidNotifierRequest } from '../android-notifier-request/android-notifier-request';
 import { HelpRichText } from '../help-rich-text/help-rich-text';
 import { HelpVideo } from '../help-video/help-video';
 
@@ -9,7 +10,7 @@ import { HelpVideo } from '../help-video/help-video';
 @Component({
   selector: 'app-help-blocks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HelpRichText, HelpVideo, LucideLightbulb, LucideTriangleAlert],
+  imports: [AndroidNotifierRequest, HelpRichText, HelpVideo, LucideLightbulb, LucideTriangleAlert],
   templateUrl: './help-blocks.html',
   styleUrl: './help-blocks.scss',
 })

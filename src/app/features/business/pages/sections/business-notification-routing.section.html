@@ -21,6 +21,14 @@
     </yep-button>
   </div>
 
+  <app-help-video-disclosure
+    [video]="whatsappAlertsVideo"
+    label="¿Cómo activo las alertas por WhatsApp?"
+    playLabel="Mira el paso a paso"
+    [duration]="whatsappAlertsVideo.duration"
+    [waitForMedia]="whatsappAlertsVideo.waitForMedia"
+  />
+
   @if (loading()) {
     <yep-state kind="loading" title="Cargando empleados…" [rows]="3" />
   } @else if (error() && employeeViews().length === 0) {
@@ -96,10 +104,21 @@
                         accountTypeLabel(account.accountType) +
                         ' · Activa'
                       "
+                      [count]="breBKeysSummary(view.member, account)"
                       [checked]="isBankAccountEnabled(view.member, account.id, entry[0])"
                       [disabled]="!canManage()"
                       (checkedChange)="toggleBankAccount(view.member, account.id, entry[0])"
                     >
+                      @if (canManage() && canSelectAllBreBKeys(view.member, account)) {
+                        <yep-button
+                          slot="actions"
+                          variant="ghost"
+                          size="sm"
+                          (clicked)="selectAllBreBKeys(view.member, account)"
+                        >
+                          Todas las llaves
+                        </yep-button>
+                      }
                       @for (key of getBreBKeysForAccount(account); track key) {
                         <yep-check-option
                           [label]="breBKeyLabel(account, key)"

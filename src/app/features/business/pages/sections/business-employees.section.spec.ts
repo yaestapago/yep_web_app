@@ -24,11 +24,13 @@ describe('BusinessEmployeesSection — compartir invitación (link/QR)', () => {
       businessAccount: { name: 'Café Central' },
     }),
     user: signal({ globalRole: undefined }),
+    isSupportUser: signal(false),
   };
 
   const businessApi = {
     listApprovedMembers: vi.fn().mockReturnValue(of({ memberships: [] })),
     listLocations: vi.fn().mockReturnValue(of({ locations: [] })),
+    listBankAccounts: vi.fn().mockReturnValue(of({ bankAccounts: [] })),
     updateMemberSectionAccess: vi.fn(),
     updateMemberSourceEventAccess: vi.fn(),
   };
@@ -57,6 +59,17 @@ describe('BusinessEmployeesSection — compartir invitación (link/QR)', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('muestra arriba la tarjeta de video «¿Cómo sumo a mi equipo?»', () => {
+    create();
+    const fixture = TestBed.createComponent(BusinessEmployeesSection);
+    fixture.detectChanges();
+    const card = (fixture.nativeElement as HTMLElement).querySelector('app-help-video-disclosure')!;
+
+    expect(card.querySelector('video')?.getAttribute('src')).toBe('/assets/help/yep-equipo.mp4');
+    expect(card.textContent).toContain('¿Cómo sumo a mi equipo?');
+    expect(card.textContent).toContain('Mira el paso a paso · 0:44');
   });
 
   it('deriva el código corto a partir de los últimos 6 caracteres del id del negocio', () => {

@@ -152,6 +152,10 @@
   gap: var(--space-3);
 }
 
+.help-article__section:not(:has(> h2)):has(> app-help-blocks > app-help-video[hidden]:only-child) {
+  display: none;
+}
+
 .help-article__heading {
   color: var(--color-text-primary);
   font-size: var(--font-size-md);

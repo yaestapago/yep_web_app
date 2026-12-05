@@ -1,16 +1,23 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideCircleCheck, LucideCircleDashed } from '@lucide/angular';
 
 import { Banner, Button, ButtonLink, Card, State, StatusChip } from '../../../../shared/ui';
-import { EMAIL_NOTIFIER_VIDEO, EXPLAINER_VIDEO } from '../../content/help-videos';
+import {
+  EMAIL_NOTIFIER_VIDEO,
+  EMPLOYEES_VIDEO,
+  EXPLAINER_VIDEO,
+  WHATSAPP_ALERTS_VIDEO,
+  type HelpVideoAsset,
+} from '../../content/help-videos';
 import { SetupProgressService } from '../../setup-progress.service';
 import { HelpVideoDisclosure } from '../help-video-disclosure/help-video-disclosure';
 
 @Component({
   selector: 'app-setup-checklist',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     Banner,
     Button,
@@ -48,7 +55,12 @@ export class SetupChecklist {
   readonly hasNextStep = computed(() => !!this.visibleBusinessId() && !!this.progress()?.next);
 
   protected readonly explainer = EXPLAINER_VIDEO;
-  protected readonly emailNotifierVideo = EMAIL_NOTIFIER_VIDEO;
+  /** Video corto por paso; se ofrece en línea junto a «¿Cómo se hace?». */
+  protected readonly stepVideos: Partial<Record<string, HelpVideoAsset>> = {
+    notifiers: EMAIL_NOTIFIER_VIDEO,
+    employees: EMPLOYEES_VIDEO,
+    'notification-routing': WHATSAPP_ALERTS_VIDEO,
+  };
 
   protected readonly explainerSeen = linkedSignal(() => {
     const id = this.ownerBusinessId();

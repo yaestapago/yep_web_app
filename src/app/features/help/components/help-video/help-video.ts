@@ -3,8 +3,8 @@ import {
   Component,
   ElementRef,
   input,
+  linkedSignal,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 
@@ -16,10 +16,10 @@ import {
   selector: 'app-help-video',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[hidden]': 'failed()',
+    '[hidden]': 'mediaState() === "failed" || (waitForMedia() && mediaState() !== "ready")',
   },
   template: `
-    @if (!failed()) {
+    @if (mediaState() !== 'failed') {
       <video
         #video
         class="help-video"
@@ -29,11 +29,12 @@ import {
         [src]="src()"
         [attr.poster]="poster() || null"
         [attr.aria-label]="label() || null"
-        (loadedmetadata)="available.emit()"
+        (loadedmetadata)="onAvailable()"
         (error)="onError()"
       >
         @if (captions()) {
-          <track kind="captions" srclang="es" label="Español" default [src]="captions()" />
+          <!-- Sin «default»: los subtítulos arrancan apagados y la persona los activa con CC. -->
+          <track kind="captions" srclang="es" label="Español" [src]="captions()" />
         }
         Tu navegador no puede reproducir este video.
       </video>
@@ -63,6 +64,7 @@ export class HelpVideo {
   readonly src = input.required<string>();
   readonly captions = input<string | undefined>(undefined);
   readonly poster = input<string | undefined>(undefined);
+  readonly waitForMedia = input(false);
   /** Nombre accesible del video (p. ej. "Video: cómo funciona YEP"). */
   readonly label = input('');
 
@@ -70,7 +72,10 @@ export class HelpVideo {
   readonly unavailable = output<void>();
   readonly available = output<void>();
 
-  protected readonly failed = signal(false);
+  protected readonly mediaState = linkedSignal({
+    source: this.src,
+    computation: (): 'pending' | 'ready' | 'failed' => 'pending',
+  });
 
   play(): void {
     void this.video()?.nativeElement.play()?.catch(() => {
@@ -82,9 +87,14 @@ export class HelpVideo {
     this.video()?.nativeElement.pause();
   }
 
+  protected onAvailable(): void {
+    this.mediaState.set('ready');
+    this.available.emit();
+  }
+
   protected onError(): void {
-    if (!this.failed()) {
-      this.failed.set(true);
+    if (this.mediaState() !== 'failed') {
+      this.mediaState.set('failed');
       this.unavailable.emit();
     }
   }

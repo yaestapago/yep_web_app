@@ -22,6 +22,14 @@
     }
   </div>
 
+  <app-help-video-disclosure
+    [video]="employeesVideo"
+    label="¿Cómo sumo a mi equipo?"
+    playLabel="Mira el paso a paso"
+    [duration]="employeesVideo.duration"
+    [waitForMedia]="employeesVideo.waitForMedia"
+  />
+
   @if (error()) {
     <yep-alert variant="error">{{ error() }}</yep-alert>
   }

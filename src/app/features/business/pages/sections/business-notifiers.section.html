@@ -29,14 +29,30 @@
     </div>
   </div>
 
-  <app-help-video-disclosure
-    class="notifiers-video"
-    [video]="emailNotifierVideo"
-    label="¿Cómo se configura el notificador de correo?"
-    playLabel="Mira el paso a paso"
-    duration="1:27"
-    [waitForMedia]="true"
-  />
+  <!-- Videos de cómo se configura cada tipo, lado a lado en escritorio y apilados en celular. -->
+  <div class="notifiers-help">
+    <div class="notifiers-videos">
+      <app-help-video-disclosure
+        data-cy="notifiers-email-video"
+        [video]="emailNotifierVideo"
+        label="¿Cómo se configura el notificador de correo?"
+        playLabel="Mira el paso a paso"
+        [duration]="emailNotifierVideo.duration"
+        [waitForMedia]="emailNotifierVideo.waitForMedia"
+      />
+      <app-help-video-disclosure
+        data-cy="notifiers-android-video"
+        [video]="androidNotifierVideo"
+        label="¿Cómo conecto un celular Android?"
+        playLabel="Mira el paso a paso"
+        [duration]="androidNotifierVideo.duration"
+        [waitForMedia]="androidNotifierVideo.waitForMedia"
+      />
+    </div>
+    @if (canManage()) {
+      <app-android-notifier-request />
+    }
+  </div>
 
   <!-- Resumen de estados: solo cuando hay notificadores (cuatro ceros no dicen nada). -->
   @if (statuses().length > 0) {

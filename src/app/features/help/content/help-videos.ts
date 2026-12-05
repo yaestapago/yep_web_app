@@ -1,13 +1,48 @@
-export const EXPLAINER_VIDEO = {
-  kind: 'video',
-  src: '/assets/help/yep-explicativo.mp4',
-  captions: '/assets/help/yep-explicativo.es.vtt',
-  poster: '/assets/help/yep-explicativo-poster.jpg',
-} as const;
+/**
+ * Videos de ayuda servidos desde `public/assets/help/`. Cada uno trae su póster y
+ * subtítulos en español (apagados por defecto: la persona los prende con CC).
+ * `waitForMedia` deja oculto el acceso al video hasta que el archivo carga.
+ */
+export interface HelpVideoAsset {
+  readonly kind: 'video';
+  readonly src: string;
+  readonly captions: string;
+  readonly poster: string;
+  readonly title: string;
+  readonly duration: string;
+  readonly waitForMedia: boolean;
+}
 
-export const EMAIL_NOTIFIER_VIDEO = {
-  kind: 'video',
-  src: '/assets/help/yep-notificador-correo.mp4',
-  captions: '/assets/help/yep-notificador-correo.es.vtt',
-  poster: '/assets/help/yep-notificador-correo-poster.jpg',
-} as const;
+function helpVideo(name: string, title: string, duration: string): HelpVideoAsset {
+  return {
+    kind: 'video',
+    src: `/assets/help/${name}.mp4`,
+    captions: `/assets/help/${name}.es.vtt`,
+    poster: `/assets/help/${name}-poster.jpg`,
+    title,
+    duration,
+    waitForMedia: true,
+  };
+}
+
+export const EXPLAINER_VIDEO = helpVideo('yep-explicativo', 'Así funciona YEP', '0:52');
+
+export const EMAIL_NOTIFIER_VIDEO = helpVideo(
+  'yep-notificador-correo',
+  'Cómo se configura el notificador de correo',
+  '1:27',
+);
+
+export const EMPLOYEES_VIDEO = helpVideo('yep-equipo', 'Cómo sumar a tu equipo', '0:44');
+
+export const WHATSAPP_ALERTS_VIDEO = helpVideo(
+  'yep-whatsapp',
+  'Cómo activar las alertas por WhatsApp',
+  '0:44',
+);
+
+export const ANDROID_NOTIFIER_VIDEO = helpVideo(
+  'yep-notificador-celular',
+  'Cómo conectar un celular Android con YEP Notifyer',
+  '1:02',
+);
