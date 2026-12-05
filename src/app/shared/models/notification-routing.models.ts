@@ -3,7 +3,13 @@ export interface NotificationRoutingRule {
   accountId: string;
   bankId: string;
   bankAccountIds: string[];
+  /** Vacío = todas las llaves, salvo que `directOnly` esté en `true`. */
   breBKeys: string[];
+  /**
+   * Solo pagos directos (sin llave Bre-B). Opcional: un backend anterior no lo
+   * manda y entonces vale `false`.
+   */
+  directOnly?: boolean;
   recipientPhone: string;
   recipientUserId?: string;
   locationId?: string;
@@ -17,6 +23,7 @@ export interface CreateNotificationRoutingRequest {
   bankId: string;
   bankAccountIds?: string[];
   breBKeys?: string[];
+  directOnly?: boolean;
   recipientPhone: string;
   recipientUserId?: string;
   locationId?: string;
