@@ -380,7 +380,7 @@ describe('AnnouncementEditorPage', () => {
     await page.save('published');
     expect(confirm.mock.calls[0][0].message).toEqual([
       'Le llegaría a 1 celular del Notificador.',
-      'Sale en el próximo latido de cada celular (Notificador 1.0.10 o superior).',
+      'Sale cuando cada celular envía la próxima señal (Notificador 1.0.10 o superior).',
     ]);
   });
 

@@ -12,6 +12,7 @@
         [tone]="streamConnected() ? 'live' : 'warning'"
         [label]="streamConnected() ? 'En vivo' : 'Reconectando'"
       />
+      <yep-help-tip id="panel-en-vivo" />
 
       @if (canViewSummary() && !summaryVisible()) {
         <span class="panel-bar__chips" aria-label="Resumen operativo oculto">
@@ -24,6 +25,7 @@
           }
           @if (canViewSystemStatus()) {
             <yep-status-chip [tone]="semaphoreTone()" [label]="summary().semaphore.label" />
+            <yep-help-tip id="panel-estados" />
             <yep-status-chip
               tone="neutral"
               [dot]="false"

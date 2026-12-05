@@ -44,6 +44,8 @@ export class Button {
   readonly disabled = defineInput(false);
   readonly loading = defineInput(false);
   readonly fullWidth = defineInput(false);
+  readonly ariaExpanded = defineInput<boolean | null>(null);
+  readonly ariaControls = defineInput<string | null>(null);
   readonly clicked = output<MouseEvent>();
 
   /** Tono efectivo: `secondary` y `ghost` admiten todos; `primary`, solo `ink`. */

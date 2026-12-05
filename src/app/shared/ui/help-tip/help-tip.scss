@@ -1,0 +1,150 @@
+// yep-help-tip · ícono (i) + popover de ayuda contextual.
+
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.yep-help-tip__wrap {
+  display: inline-flex;
+}
+
+/* ---------- Ícono con área táctil propia ---------- */
+.yep-help-tip__trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: var(--control-height-md);
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+  width: var(--control-height-md);
+}
+
+.yep-help-tip__trigger:hover,
+:host(.yep-help-tip--open) .yep-help-tip__trigger {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.yep-help-tip__trigger svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+/* ---------- Popover ---------- */
+.yep-help-tip__panel {
+  align-content: start;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  display: grid;
+  gap: var(--space-2);
+  left: 0;
+  line-height: var(--line-height-body);
+  max-height: calc(100dvh - 2 * var(--space-2));
+  max-width: calc(100vw - 2 * var(--space-2));
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  position: fixed;
+  text-align: left;
+  text-transform: none;
+  top: 0;
+  white-space: normal;
+  width: calc(var(--content-max) / 4);
+  // Por encima de los modales (1000), igual que yep-menu y yep-select.
+  z-index: 1100;
+}
+
+.yep-help-tip__head {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.yep-help-tip__title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: var(--line-height-snug);
+  margin: var(--space-1) 0 0;
+}
+
+.yep-help-tip__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: var(--control-height-sm);
+  justify-content: center;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  width: var(--control-height-sm);
+}
+
+.yep-help-tip__close:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.yep-help-tip__close svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.yep-help-tip__body {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.yep-help-tip__body strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.yep-help-tip__link {
+  align-items: center;
+  color: var(--color-primary-strong);
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-1);
+  justify-self: start;
+  text-decoration: none;
+}
+
+.yep-help-tip__link:hover {
+  text-decoration: underline;
+}
+
+.yep-help-tip__link svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yep-help-tip__trigger {
+    transition: none;
+  }
+}

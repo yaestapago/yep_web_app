@@ -44,8 +44,9 @@
     <yep-card
       padding="none"
       title="Eventos de banco sin comprobante"
-      subtitle="Llegó la notificación del banco (correo, SMS o webhook), pero ningún comprobante se ha enlazado todavía."
+      subtitle="Llegó el aviso del banco y aún falta el comprobante."
     >
+      <yep-help-tip slot="help" id="evento-sin-comprobante" />
       @if (!loadingReconciliation() && !reconciliationError()) {
         <yep-status-chip
           slot="actions"
@@ -121,6 +122,7 @@
       title="Comprobantes sin respaldo bancario"
       subtitle="El cliente envió el comprobante hace más de 24h, pero el banco todavía no lo confirma."
     >
+      <yep-help-tip slot="help" id="comprobante-sin-respaldo" />
       @if (!loadingReconciliation() && !reconciliationError()) {
         <yep-status-chip
           slot="actions"
@@ -193,8 +195,9 @@
     <yep-card
       padding="none"
       title="Duplicados"
-      subtitle="Comprobantes que colisionaron con otro ya usado, y transacciones marcadas para revisión."
+      subtitle="Comprobantes que coinciden con otro ya registrado y transacciones marcadas para revisión."
     >
+      <yep-help-tip slot="help" id="duplicado" />
       @if (!loadingDuplicates() && (!duplicatesError() || duplicates().length > 0)) {
         <yep-status-chip
           slot="actions"

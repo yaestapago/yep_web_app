@@ -1,7 +1,10 @@
 <div class="section">
   <div class="section-toolbar">
     <div class="section-heading">
-      <h2 class="section-title">Alertas WhatsApp</h2>
+      <div class="section-title-row">
+        <h2 class="section-title">Alertas WhatsApp</h2>
+        <yep-help-tip id="aviso-whatsapp" />
+      </div>
       <p class="section-subtitle">
         Selecciona qué empleados reciben notificaciones bancarias y de qué cuentas. Si un
         empleado tiene turnos en Horarios, solo le llegan durante su turno.
@@ -17,6 +20,14 @@
       Actualizar
     </yep-button>
   </div>
+
+  <app-help-video-disclosure
+    [video]="whatsappAlertsVideo"
+    label="¿Cómo activo las alertas por WhatsApp?"
+    playLabel="Mira el paso a paso"
+    [duration]="whatsappAlertsVideo.duration"
+    [waitForMedia]="whatsappAlertsVideo.waitForMedia"
+  />
 
   @if (loading()) {
     <yep-state kind="loading" title="Cargando empleados…" [rows]="3" />
@@ -93,10 +104,21 @@
                         accountTypeLabel(account.accountType) +
                         ' · Activa'
                       "
+                      [count]="breBKeysSummary(view.member, account)"
                       [checked]="isBankAccountEnabled(view.member, account.id, entry[0])"
                       [disabled]="!canManage()"
                       (checkedChange)="toggleBankAccount(view.member, account.id, entry[0])"
                     >
+                      @if (canManage() && canSelectAllBreBKeys(view.member, account)) {
+                        <yep-button
+                          slot="actions"
+                          variant="ghost"
+                          size="sm"
+                          (clicked)="selectAllBreBKeys(view.member, account)"
+                        >
+                          Todas las llaves
+                        </yep-button>
+                      }
                       @for (key of getBreBKeysForAccount(account); track key) {
                         <yep-check-option
                           [label]="breBKeyLabel(account, key)"

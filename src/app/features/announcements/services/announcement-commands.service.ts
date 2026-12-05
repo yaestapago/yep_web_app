@@ -25,7 +25,7 @@ export class AnnouncementCommandsService {
   /** Texto de cuándo empieza a salir, por app. */
   static deliveryHint(app: Announcement['app']): string {
     return app === 'notifier'
-      ? 'Sale en el próximo latido de cada celular (Notificador 1.0.10 o superior).'
+      ? 'Sale cuando cada celular envía la próxima señal (Notificador 1.0.10 o superior).'
       : 'Sale cuando abran la App de YEP (1.2.0 o superior).';
   }
 

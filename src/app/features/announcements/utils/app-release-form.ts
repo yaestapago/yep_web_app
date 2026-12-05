@@ -125,7 +125,7 @@ export function defaultUpdateCopy(
     title: 'Actualiza YEP para seguir usándola',
     body:
       app === 'notifier'
-        ? `Tu versión ya no es compatible. Actualiza a la versión ${v}; la escucha de pagos sigue funcionando mientras tanto.`
+        ? `Tu versión ya no es compatible. Actualiza a la versión ${v}; seguirás recibiendo avisos de pago mientras tanto.`
         : `Tu versión ya no es compatible. Actualiza a la versión ${v}.`,
   };
 }

@@ -22,6 +22,7 @@ import { Table } from '../../../../shared/ui/table/table';
 import type { BusinessLocation } from '../../../../shared/models/bank-account.models';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 /**
  * Sedes del negocio: listado y creación. Antes compartía componente con los
@@ -31,6 +32,7 @@ import { BusinessAccountsApiService } from '../../services/business-accounts-api
 @Component({
   selector: 'app-business-locations-section',
   imports: [
+    HelpTip,
     ReactiveFormsModule,
     Alert,
     Button,

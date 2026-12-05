@@ -5,6 +5,8 @@
     subtitle="Tu centro de información y accesos rápidos. Aquí verás anuncios, actividad reciente y atajos a lo que más usas."
   />
 
+  <app-setup-checklist #checklist [businessId]="checklistBusinessId()" />
+
   <yep-banner
     [eyebrow]="'Novedad · ' + featured.category"
     [title]="featured.title"
@@ -13,12 +15,25 @@
   >
     <!-- Un solo @if: el banner solo proyecta en [slot=actions] la raíz directa del bloque. -->
     @if (featured.opensAssistant && canUseAssistant()) {
-      <yep-button slot="actions" (clicked)="openAssistant()">
+      <yep-button
+        slot="actions"
+        [variant]="checklist.hasNextStep() ? 'secondary' : 'primary'"
+        tone="on-brand"
+        (clicked)="openAssistant()"
+      >
         {{ featured.opensAssistant.label }}
       </yep-button>
     }
     @if (featured.action; as action) {
-      <a slot="actions" yepButton [href]="action.href" target="_blank" rel="noopener noreferrer">
+      <a
+        slot="actions"
+        yepButton
+        [variant]="checklist.hasNextStep() ? 'secondary' : 'primary'"
+        tone="on-brand"
+        [href]="action.href"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         @if (action.icon) {
           <svg [lucideIcon]="action.icon" aria-hidden="true"></svg>
         }
@@ -74,7 +89,13 @@
       <yep-icon-tile slot="icon" [size]="48"
         ><svg lucideUsers aria-hidden="true"></svg
       ></yep-icon-tile>
-      <a slot="actions" yepButton tone="ink" [routerLink]="employeesLink">Ir a Empleados</a>
+      <a
+        slot="actions"
+        yepButton
+        [variant]="checklist.hasNextStep() ? 'secondary' : 'primary'"
+        tone="ink"
+        [routerLink]="employeesLink"
+      >Ir a Empleados</a>
     </yep-banner>
   }
 

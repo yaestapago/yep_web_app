@@ -1,0 +1,46 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('p') {
+      <p class="help-p"><app-help-rich-text [text]="block.text" /></p>
+    }
+    @case ('steps') {
+      <ol class="help-steps">
+        @for (item of block.items; track $index) {
+          <li><app-help-rich-text [text]="item" /></li>
+        }
+      </ol>
+    }
+    @case ('list') {
+      <ul class="help-list">
+        @for (item of block.items; track $index) {
+          <li><app-help-rich-text [text]="item" /></li>
+        }
+      </ul>
+    }
+    @case ('tip') {
+      <div class="help-note help-note--tip" role="note">
+        <svg lucideLightbulb aria-hidden="true"></svg>
+        <p><span class="visually-hidden">Consejo: </span><app-help-rich-text [text]="block.text" /></p>
+      </div>
+    }
+    @case ('warning') {
+      <div class="help-note help-note--warning" role="note">
+        <svg lucideTriangleAlert aria-hidden="true"></svg>
+        <p><span class="visually-hidden">Importante: </span><app-help-rich-text [text]="block.text" /></p>
+      </div>
+    }
+    @case ('video') {
+      <app-help-video
+        class="help-video-block"
+        [src]="block.src"
+        [captions]="block.captions"
+        [poster]="block.poster"
+        [label]="block.title || (articleTitle() ? 'Video: ' + articleTitle() : 'Video')"
+        [waitForMedia]="block.waitForMedia ?? false"
+      />
+    }
+    @case ('android-request') {
+      <app-android-notifier-request />
+    }
+  }
+}

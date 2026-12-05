@@ -51,6 +51,7 @@ import {
 } from '../../../../shared/utils/billing-format';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { SubscriptionsApiService } from '../../services/subscriptions-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 const REQUEST_TYPE_LABELS: Record<PlanChangeRequestType, string> = {
   upgrade: 'Cambio de plan',
@@ -115,6 +116,7 @@ export function billingPeriodChangeMessage(change: BillingPeriodChange): string 
 @Component({
   selector: 'app-subscription-page',
   imports: [
+    HelpTip,
     DatePipe,
     FormsModule,
     Alert,

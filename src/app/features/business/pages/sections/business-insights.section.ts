@@ -32,6 +32,7 @@ import { StatusChip } from '../../../../shared/ui/status-chip/status-chip';
 import { Table } from '../../../../shared/ui/table/table';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { InsightsApiService } from '../../services/insights-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 const SOURCE_TYPE_LABELS: Record<string, string> = {
   EMAIL_GMAIL: 'Correo',
@@ -48,6 +49,7 @@ const SOURCE_TYPE_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-business-insights-section',
   imports: [
+    HelpTip,
     CurrencyPipe,
     DatePipe,
     Alert,

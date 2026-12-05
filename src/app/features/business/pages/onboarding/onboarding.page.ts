@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   LucideBuilding2,
   LucideCircleCheck,
+  LucideCircleQuestionMark,
   LucideLogOut,
   LucideRefreshCw,
 } from '@lucide/angular';
@@ -34,6 +35,8 @@ import { BusinessAccountsApiService } from '../../services/business-accounts-api
     ReactiveFormsModule,
     LucideBuilding2,
     LucideCircleCheck,
+    LucideCircleQuestionMark,
+    RouterLink,
     LucideLogOut,
     LucideRefreshCw,
     AddressLocationSelect,
@@ -126,7 +129,7 @@ export class OnboardingPage {
           this.session.setActiveBusinessAccountId(response.businessAccount.id);
           this.success.set(`Negocio creado: ${response.businessAccount.name}.`);
           this.businessForm.reset();
-          void this.router.navigate(['/businesses', response.businessAccount.id, 'business-data']);
+          void this.router.navigate(['/home']);
         },
         error: (error) => this.error.set(httpErrorMessage(error)),
       });

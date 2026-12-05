@@ -1,0 +1,69 @@
+:host {
+  color: var(--color-text-secondary);
+  display: grid;
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  line-height: var(--line-height-body);
+}
+
+.help-p {
+  margin: 0;
+}
+
+.help-steps,
+.help-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.help-steps li::marker {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Consejo y aviso: fondo suave, sin borde lateral (como yep-alert). */
+.help-note {
+  align-items: flex-start;
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.help-note p {
+  margin: 0;
+}
+
+.help-note svg {
+  flex: 0 0 auto;
+  height: var(--icon-sm);
+  margin-top: 2px;
+  width: var(--icon-sm);
+}
+
+.help-note--tip {
+  background: var(--color-info-soft);
+  color: var(--color-info-strong);
+}
+
+.help-note--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+}
+
+.help-note ::ng-deep strong {
+  color: inherit;
+}
+
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

@@ -10,6 +10,7 @@ import type { DashboardDateRange } from '../../../../shared/models/dashboard-sum
 import { Alert } from '../../../../shared/ui/alert/alert';
 import { Button } from '../../../../shared/ui/button/button';
 import { Card } from '../../../../shared/ui/card/card';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 import {
   DateRangePicker,
   defaultDashboardRange,
@@ -31,7 +32,7 @@ const ALL_LOCATIONS_OPTION_ID = 'all';
  */
 @Component({
   selector: 'app-business-reports-section',
-  imports: [FormsModule, Alert, Button, Card, DateRangePicker, Select, LucideFileDown],
+  imports: [FormsModule, Alert, Button, Card, DateRangePicker, HelpTip, Select, LucideFileDown],
   templateUrl: './business-reports.section.html',
   styleUrls: ['./business-sections.scss', './business-reports.section.scss'],
 })

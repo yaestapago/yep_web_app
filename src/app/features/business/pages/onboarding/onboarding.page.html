@@ -18,6 +18,15 @@
     <yep-alert variant="success">{{ success() }}</yep-alert>
   }
 
+  <!-- El video explicativo se muestra en Inicio, ya con el negocio creado (setup-checklist). -->
+  <p class="help-hint">
+    <svg lucideCircleQuestionMark aria-hidden="true"></svg>
+    <span>
+      ¿Dudas?
+      <a routerLink="/help" data-cy="onboarding-help-link">Mira el Centro de ayuda</a>
+    </span>
+  </p>
+
   @if (hasPendingStaffAccess()) {
     <section class="onboarding-grid">
       <article class="action-panel pending-panel">

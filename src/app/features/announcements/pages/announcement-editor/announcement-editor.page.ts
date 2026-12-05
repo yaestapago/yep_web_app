@@ -280,7 +280,7 @@ export class AnnouncementEditorPage implements OnInit {
   readonly audienceCountNote = computed(() => {
     const value = this.value();
     if (value.app === 'notifier' && value.condition) {
-      return 'Cuenta los celulares que hoy tienen ese problema, según su último latido.';
+      return 'Cuenta los celulares que hoy tienen ese problema, según su última señal.';
     }
     return value.app === 'yep'
       ? 'Aproximado: no tiene en cuenta el filtro de versión.'

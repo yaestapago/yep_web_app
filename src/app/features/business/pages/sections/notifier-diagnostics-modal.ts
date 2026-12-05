@@ -52,6 +52,7 @@ import {
 } from '../../../../shared/utils/sms-hidden';
 import { knownAppLabel } from '../../../notifiers/components/notifier-device-diagnostics/notifier-device-diagnostics';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 /** Qué ícono acompaña a un estado: siempre ícono + palabra, nunca solo color. */
 export type FlagKind = 'ok' | 'bad' | 'warn' | 'unknown';
@@ -298,8 +299,8 @@ function clockLabel(ms: number): string {
 }
 
 const BUCKET_STATE_LABEL: Record<TimelineBucketState, string> = {
-  on: 'Escuchando',
-  off: 'Sin escuchar',
+  on: 'Activo',
+  off: 'Sin recibir avisos',
   none: 'Sin datos',
 };
 
@@ -343,7 +344,7 @@ export function summarizeTimeline(
     const start = end - TIMELINE_BUCKET_MS;
     const state = states[index];
     const count = counts[index];
-    const latidos = count === 1 ? '1 latido' : `${count} latidos`;
+    const latidos = count === 1 ? '1 señal' : `${count} señales`;
     segments.push({
       start: new Date(start).toISOString(),
       end: new Date(end).toISOString(),
@@ -392,6 +393,7 @@ export function summarizeTimeline(
 @Component({
   selector: 'app-notifier-diagnostics-modal',
   imports: [
+    HelpTip,
     DatePipe,
     Alert,
     AskZaira,
@@ -486,7 +488,7 @@ export class NotifierDiagnosticsModal {
   readonly overall = computed<Flag>(() => {
     const capture = this.capture();
     if (!capture) return UNKNOWN_FLAG;
-    return flagFor(capture.captureActive, 'Escuchando', 'Sin escuchar', 'warn');
+    return flagFor(capture.captureActive, 'Activo', 'Sin recibir avisos', 'warn');
   });
 
   /** Android soltó el servicio que lee notificaciones: hay que reconectar desde la app. */
@@ -542,7 +544,7 @@ export class NotifierDiagnosticsModal {
         flag: flagFor(capture.notificationsEnabled, 'Permitidos', 'Bloqueados', 'warn'),
         detail:
           capture.notificationsEnabled === false
-            ? 'Sin este permiso la app no puede hacer la prueba de escucha ni avisarte si algo falla.'
+            ? 'Sin este permiso la app no puede hacer la prueba de recepción ni avisarte si algo falla.'
             : '',
       },
       {

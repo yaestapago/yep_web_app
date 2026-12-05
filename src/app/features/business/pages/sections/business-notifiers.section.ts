@@ -14,7 +14,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   LucideActivity,
   LucideClipboardCheck,
+  LucideCirclePlay,
   LucideClipboardCopy,
+  LucideExternalLink,
   LucideLink,
   LucideMail,
   LucideMonitor,
@@ -78,6 +80,14 @@ import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { NotifiersApiService } from '../../../notifiers/services/notifiers-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
+import { AndroidNotifierRequest } from '../../../help/components/android-notifier-request/android-notifier-request';
+import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
+import {
+  ANDROID_NOTIFIER_VIDEO,
+  EMAIL_LOOM_TUTORIALS,
+  EMAIL_NOTIFIER_VIDEO,
+} from '../../../help/content/help-videos';
 
 interface NotifierKindOption {
   value: NotifierKind;
@@ -121,6 +131,9 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-business-notifiers-section',
   imports: [
+    HelpTip,
+    AndroidNotifierRequest,
+    HelpVideoDisclosure,
     DatePipe,
     ReactiveFormsModule,
     Button,
@@ -148,8 +161,10 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
     NotifierDeviceDiagnostics,
     NotifierSmsRelay,
     LucideActivity,
+    LucideCirclePlay,
     LucideClipboardCheck,
     LucideClipboardCopy,
+    LucideExternalLink,
     LucideLink,
     LucideMail,
     LucideMonitor,
@@ -164,6 +179,9 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
   styleUrls: ['./business-sections.scss', './business-notifiers.section.scss'],
 })
 export class BusinessNotifiersSection implements OnInit {
+  protected readonly emailNotifierVideo = EMAIL_NOTIFIER_VIDEO;
+  protected readonly androidNotifierVideo = ANDROID_NOTIFIER_VIDEO;
+  protected readonly emailLoomTutorials = EMAIL_LOOM_TUTORIALS;
   private readonly notifiersApi = inject(NotifiersApiService);
   private readonly businessApi = inject(BusinessAccountsApiService);
   private readonly banksApi = inject(BanksApiService);
@@ -593,7 +611,7 @@ export class BusinessNotifiersSection implements OnInit {
     this.notifiers.update((notifiers) =>
       notifiers.map((current) => (current.id === updated.id ? updated : current)),
     );
-    this.success.set('Guardado. Los dispositivos lo aplicarán en el próximo latido.');
+    this.success.set('Guardado. El cambio se aplicará la próxima vez que los dispositivos envíen una señal.');
     this.now.set(Date.now());
     this.closeConfig();
   }

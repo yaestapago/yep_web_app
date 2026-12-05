@@ -1,0 +1,16 @@
+:host {
+  align-items: center;
+  background: var(--color-warning-soft);
+  border: var(--border-width) solid var(--color-warning);
+  border-radius: var(--radius-full);
+  color: var(--color-warning-strong);
+  display: inline-flex;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xxs);
+  font-weight: var(--font-weight-bold);
+  justify-content: center;
+  line-height: var(--line-height-tight);
+  min-block-size: var(--icon-sm);
+  min-inline-size: var(--icon-sm);
+  padding-inline: var(--space-1);
+}

@@ -59,9 +59,18 @@
     }
 
     <nav class="nav-group" aria-label="Navegación principal">
-      <a routerLink="/home" routerLinkActive="active" (click)="onNavigate()" title="Novedades">
+      <a
+        routerLink="/home"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+        title="Novedades"
+        [attr.aria-label]="pendingSetup() ? 'Novedades, ' + pendingSetupLabel() : 'Novedades'"
+      >
         <svg lucideHouse aria-hidden="true"></svg>
         <span>Novedades</span>
+        @if (pendingSetup(); as count) {
+          <yep-count-badge class="nav-setup-badge" [count]="count" [label]="pendingSetupLabel()" />
+        }
       </a>
 
       @if (!isSupportUser()) {
@@ -117,6 +126,12 @@
         </div>
       }
 
+      <!-- Centro de ayuda: guías y textos de los íconos (i); visible para todos. -->
+      <a routerLink="/help" routerLinkActive="active" (click)="onNavigate()" title="Ayuda" data-cy="nav-help">
+        <svg lucideCircleQuestionMark aria-hidden="true"></svg>
+        <span>Ayuda</span>
+      </a>
+
       <!-- Administración: mismas condiciones de hoy; va al final para que lo del cliente quede arriba. -->
       @if (isInternalOpsUser() || isSuperUser()) {
         <div class="nav-section" role="group" aria-labelledby="sidebar-admin-label">
@@ -169,6 +184,16 @@
             >
               <svg lucideLandmark aria-hidden="true"></svg>
               <span>Gestión de bancos</span>
+            </a>
+            <a
+              routerLink="/__ops/receipt-bank"
+              routerLinkActive="active"
+              (click)="onNavigate()"
+              title="Banco de comprobantes"
+              data-testid="receipt-bank-link"
+            >
+              <svg lucideFileSearch aria-hidden="true"></svg>
+              <span>Banco de comprobantes</span>
             </a>
             <a
               routerLink="/__ops/announcements"

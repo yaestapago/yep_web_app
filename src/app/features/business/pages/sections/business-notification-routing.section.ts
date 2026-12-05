@@ -24,12 +24,18 @@ import {
 import { NotificationModalService } from '../../../../shared/ui/notification-modal/notification-modal.service';
 import type { BankPickerEntry } from '../../../../shared/models/bank.models';
 import type { BankAccount } from '../../../../shared/models/bank-account.models';
-import type { NotificationRoutingRule } from '../../../../shared/models/notification-routing.models';
+import type {
+  NotificationRoutingRule,
+  UpdateNotificationRoutingRequest,
+} from '../../../../shared/models/notification-routing.models';
 import type { ApprovedMember } from '../../../../shared/models/schedule.models';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { BanksApiService } from '../../../banks/services/banks-api.service';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
 import { NotificationRoutingApiService } from '../../../notifications-routing/services/notification-routing-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
+import { HelpVideoDisclosure } from '../../../help/components/help-video-disclosure/help-video-disclosure';
+import { WHATSAPP_ALERTS_VIDEO } from '../../../help/content/help-videos';
 
 interface EmployeeRoutingView {
   member: ApprovedMember;
@@ -39,6 +45,8 @@ interface EmployeeRoutingView {
 @Component({
   selector: 'app-business-notification-routing-section',
   imports: [
+    HelpTip,
+    HelpVideoDisclosure,
     Alert,
     AskZaira,
     Avatar,
@@ -58,6 +66,7 @@ interface EmployeeRoutingView {
   styleUrls: ['./business-sections.scss', './business-notification-routing.section.scss'],
 })
 export class BusinessNotificationRoutingSection implements OnInit {
+  protected readonly whatsappAlertsVideo = WHATSAPP_ALERTS_VIDEO;
   private readonly routingApi = inject(NotificationRoutingApiService);
   private readonly banksApi = inject(BanksApiService);
   private readonly businessApi = inject(BusinessAccountsApiService);
@@ -180,16 +189,68 @@ export class BusinessNotificationRoutingSection implements OnInit {
     bankId: string,
     key: string,
   ): boolean {
-    if (!member.cellphoneNumber) return false;
-    const rule = this.rules().find(
+    const rule = this.findActiveRule(member, bankId);
+    if (!rule) return false;
+    return this.selectedBreBKeys(rule).includes(key);
+  }
+
+  private findActiveRule(
+    member: ApprovedMember,
+    bankId: string,
+  ): NotificationRoutingRule | undefined {
+    if (!member.cellphoneNumber) return undefined;
+    return this.rules().find(
       (r) =>
         this.phoneMatch(r.recipientPhone, member.cellphoneNumber!) &&
         r.bankId === bankId &&
         r.active,
     );
-    if (!rule) return false;
-    if (!rule.breBKeys || rule.breBKeys.length === 0) return true;
-    return rule.breBKeys.includes(key);
+  }
+
+  /**
+   * Llaves que la regla deja pasar, expandidas. `directOnly` = ninguna (solo
+   * pagos directos); `breBKeys` vacío sin `directOnly` = todas las del banco
+   * (así quedan las reglas viejas).
+   */
+  private selectedBreBKeys(rule: NotificationRoutingRule): string[] {
+    if (rule.directOnly) return [];
+    const keys = rule.breBKeys ?? [];
+    return keys.length > 0 ? keys : this.getAllBreBKeysForBank(rule.bankId);
+  }
+
+  /**
+   * Resumen de llaves de una cuenta, junto a su casilla. Vacío si la cuenta no
+   * tiene llaves o la persona no la tiene marcada.
+   */
+  breBKeysSummary(member: ApprovedMember, account: BankAccount): string {
+    const accountKeys = account.breBKeys ?? [];
+    if (accountKeys.length === 0) return '';
+    if (!this.isBankAccountEnabled(member, account.id, account.bankId)) return '';
+    const rule = this.findActiveRule(member, account.bankId);
+    if (!rule) return '';
+    const selected = this.selectedBreBKeys(rule);
+    const count = accountKeys.filter((key) => selected.includes(key)).length;
+    if (count === 0) return 'Solo pagos directos (sin llave)';
+    if (count === accountKeys.length) return 'Todas las llaves';
+    return `${count} de ${accountKeys.length} llaves`;
+  }
+
+  /** "Todas las llaves" se ofrece cuando la cuenta está marcada y le falta alguna. */
+  canSelectAllBreBKeys(member: ApprovedMember, account: BankAccount): boolean {
+    const summary = this.breBKeysSummary(member, account);
+    return summary !== '' && summary !== 'Todas las llaves';
+  }
+
+  /** Vuelve a marcar todas las llaves de la cuenta, sin tocar las de otras cuentas del banco. */
+  selectAllBreBKeys(member: ApprovedMember, account: BankAccount): void {
+    const rule = this.findActiveRule(member, account.bankId);
+    if (!rule) return;
+    const selected = this.selectedBreBKeys(rule);
+    const next = [
+      ...selected,
+      ...(account.breBKeys ?? []).filter((key) => !selected.includes(key)),
+    ];
+    this.saveBreBKeys(member, rule, next);
   }
 
   toggleExpand(employeeId: string): void {
@@ -349,38 +410,39 @@ export class BusinessNotificationRoutingSection implements OnInit {
     bankId: string,
     key: string,
   ): void {
-    if (!member.cellphoneNumber) return;
+    const rule = this.findActiveRule(member, bankId);
+    if (!rule) return;
+
+    const selected = this.selectedBreBKeys(rule);
+    const next = selected.includes(key)
+      ? selected.filter((k) => k !== key)
+      : [...selected, key];
+    this.saveBreBKeys(member, rule, next);
+  }
+
+  /**
+   * Guarda la selección de llaves. Ninguna = solo pagos directos
+   * (`directOnly`); todas las del banco = `breBKeys` vacío (también las
+   * llaves que se agreguen después); si no, la lista tal cual.
+   */
+  private saveBreBKeys(
+    member: ApprovedMember,
+    rule: NotificationRoutingRule,
+    selected: string[],
+  ): void {
+    const allKeys = this.getAllBreBKeysForBank(rule.bankId);
+    const coversAll =
+      allKeys.length > 0 && allKeys.every((k) => selected.includes(k));
+    const payload: UpdateNotificationRoutingRequest =
+      selected.length === 0
+        ? { breBKeys: [], directOnly: true }
+        : coversAll
+          ? { breBKeys: [], directOnly: false }
+          : { breBKeys: selected, directOnly: false };
+
     this.actingId.set(member.id);
-
-    const rule = this.rules().find(
-      (r) =>
-        this.phoneMatch(r.recipientPhone, member.cellphoneNumber!) &&
-        r.bankId === bankId &&
-        r.active,
-    );
-    if (!rule) {
-      this.actingId.set(null);
-      return;
-    }
-
-    const currentKeys = rule.breBKeys ?? [];
-    const keyEnabled =
-      currentKeys.length === 0 || currentKeys.includes(key);
-
-    let newKeys: string[];
-    if (keyEnabled) {
-      if (currentKeys.length === 0) {
-        const allKeys = this.getAllBreBKeysForBank(bankId);
-        newKeys = allKeys.filter((k) => k !== key);
-      } else {
-        newKeys = currentKeys.filter((k) => k !== key);
-      }
-    } else {
-      newKeys = [...currentKeys, key];
-    }
-
     this.routingApi
-      .update(rule.id, { breBKeys: newKeys })
+      .update(rule.id, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

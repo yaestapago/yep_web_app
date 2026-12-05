@@ -76,7 +76,7 @@ export const REPEAT_LABELS: Record<AnnouncementRepeat, string> = {
 
 export const CONDITION_LABELS: Record<AnnouncementCondition, string> = {
   permission_missing: 'Sin permiso de notificaciones',
-  listener_off: 'Escucha apagada',
+  listener_off: 'Recepción de avisos interrumpida',
   conversations_blocked: '«Conversaciones» bloqueado',
   sms_hidden: 'SMS del banco ocultos por Android',
   notifications_blocked: 'Notificaciones de YEP apagadas',
@@ -86,7 +86,7 @@ export const CONDITION_LABELS: Record<AnnouncementCondition, string> = {
 /** Qué tiene que pasar en el celular para que el anuncio automático salga. */
 export const CONDITION_HINTS: Record<AnnouncementCondition, string> = {
   permission_missing: 'YEP no tiene permiso para leer las notificaciones.',
-  listener_off: 'Tiene el permiso, pero Android apagó la escucha de YEP.',
+  listener_off: 'YEP tiene permiso, pero Android dejó de entregarle avisos.',
   conversations_blocked: 'Android no le entrega a YEP los SMS del banco.',
   sms_hidden:
     'Android le oculta a YEP los SMS del banco porque el número no está en los contactos (últimas 72 h).',
@@ -104,8 +104,8 @@ export const ACTION_LABELS: Record<AnnouncementActionType, string> = {
   open_autostart_settings: 'Abrir Inicio automático',
   open_battery_settings: 'Quitar la restricción de batería',
   open_app_notification_settings: 'Abrir las notificaciones de YEP',
-  run_self_test: 'Hacer la prueba de escucha',
-  open_diagnostics: 'Abrir Diagnóstico de escucha',
+  run_self_test: 'Probar la recepción de avisos',
+  open_diagnostics: 'Abrir el diagnóstico del notificador',
 };
 
 /** Acciones que entiende cada app (contrato · «Acciones»). */
@@ -148,7 +148,7 @@ function versionRange(audience: AnnouncementAudience): string | null {
 }
 
 /**
- * Resumen legible de a quién va un anuncio ("Automático: escucha apagada",
+ * Resumen legible de a quién va un anuncio ("Automático: recepción de avisos interrumpida",
  * "Todos los celulares del Notificador", "3 negocios · Dueños · iPhone").
  */
 export function audienceSummary(app: AnnouncementApp, audience: AnnouncementAudience): string {

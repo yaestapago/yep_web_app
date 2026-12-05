@@ -1,0 +1,44 @@
+<yep-button #trigger variant="secondary" size="sm" (clicked)="openDialog()">
+  <svg lucideSmartphone aria-hidden="true"></svg>
+  Pedir notificador Android
+</yep-button>
+
+@if (isOpen()) {
+  <yep-modal
+    [open]="true"
+    size="sm"
+    title="Notificador para Android"
+    [subtitle]="
+      requested()
+        ? ''
+        : 'Te agregamos en Google Play con este correo para que puedas descargar YEP Notifyer.'
+    "
+    (closeRequested)="closeDialog()"
+  >
+    @if (requested()) {
+      <yep-alert variant="success">Listo, te escribimos cuando te agreguemos.</yep-alert>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="request()">
+        <yep-input
+          #emailField
+          label="Correo de tu cuenta de Google Play"
+          type="email"
+          autocomplete="email"
+          hint="Es el correo con el que entras a Play Store en ese celular."
+          [error]="email.touched && email.invalid ? 'Escribe un correo válido.' : ''"
+          [required]="true"
+          formControlName="email"
+        />
+      </form>
+    }
+
+    <ng-container modalFooter>
+      @if (requested()) {
+        <yep-button #confirmation (clicked)="closeDialog()">Cerrar</yep-button>
+      } @else {
+        <yep-button variant="ghost" (clicked)="closeDialog()">Cancelar</yep-button>
+        <yep-button (clicked)="request()">Pedir por WhatsApp</yep-button>
+      }
+    </ng-container>
+  </yep-modal>
+}

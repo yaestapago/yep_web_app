@@ -1,0 +1,71 @@
+<div class="video-disclosure" [class.video-disclosure--inline]="variant() === 'inline'">
+  @if (variant() === 'inline') {
+    <!-- Enlace pequeño en la misma fila que las acciones proyectadas; el video se abre debajo. -->
+    <div class="video-disclosure__actions">
+      <ng-content />
+      @if (canShowVideo()) {
+        <yep-button
+          variant="ghost"
+          size="sm"
+          [ariaExpanded]="expanded()"
+          [ariaControls]="panelId"
+          (clicked)="toggle(player)"
+        >
+          @if (expanded()) {
+            <svg lucideX aria-hidden="true"></svg>
+          } @else {
+            <svg lucideCirclePlay aria-hidden="true"></svg>
+          }
+          <span class="video-disclosure__inline-label">
+            {{ expanded() ? closeLabel() : playLabel() }}
+            @if (!expanded() && duration(); as d) {
+              <span class="video-disclosure__duration">· {{ d }}</span>
+            }
+          </span>
+        </yep-button>
+      }
+    </div>
+  } @else {
+    <!-- Toda la fila es un solo botón: miniatura con play, título y acción juntos. -->
+    <button
+      type="button"
+      class="video-disclosure__trigger"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-controls]="panelId"
+      (click)="toggle(player)"
+    >
+      <span class="video-disclosure__thumb" aria-hidden="true">
+        @if (video().poster; as poster) {
+          <img [src]="poster" alt="" loading="lazy" />
+        }
+        <span class="video-disclosure__play">
+          @if (expanded()) {
+            <svg lucideX></svg>
+          } @else {
+            <svg lucidePlay></svg>
+          }
+        </span>
+      </span>
+      <span class="video-disclosure__copy">
+        <span class="video-disclosure__label">{{ label() }}</span>
+        <span class="video-disclosure__action">
+          {{ expanded() ? closeLabel() : playLabel() }}
+          @if (duration(); as d) {
+            <span class="video-disclosure__duration">· {{ d }}</span>
+          }
+        </span>
+      </span>
+    </button>
+  }
+  <div class="video-disclosure__panel" [id]="panelId" [hidden]="!expanded() || !canShowVideo()">
+    <app-help-video
+      #player
+      [src]="video().src"
+      [captions]="video().captions"
+      [poster]="video().poster"
+      [label]="label()"
+      (available)="mediaState.set('available')"
+      (unavailable)="mediaState.set('unavailable')"
+    />
+  </div>
+</div>

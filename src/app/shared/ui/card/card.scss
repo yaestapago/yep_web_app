@@ -53,6 +53,14 @@
   min-width: 0;
 }
 
+/* Título + ícono de ayuda opcional (`[slot=help]`, p. ej. `yep-help-tip`). */
+.yep-card__title-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .yep-card__title {
   color: var(--color-text-primary);
   font-size: var(--font-size-md);

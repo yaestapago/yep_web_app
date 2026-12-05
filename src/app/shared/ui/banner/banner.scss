@@ -321,4 +321,18 @@
     grid-column: 3;
     grid-row: 1 / span 2;
   }
+
+  .yep-banner--compact .yep-banner__copy:has(.yep-banner__eyebrow):not(:has(.yep-banner__icon > *)) {
+    --banner-title-size: var(--font-size-3xl);
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .yep-banner__title,
+    .yep-banner__text {
+      grid-column: 1;
+    }
+
+    .yep-banner__actions {
+      grid-column: 2;
+    }
+  }
 }

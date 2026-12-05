@@ -41,7 +41,7 @@ const manualYep: Announcement = {
 describe('AnnouncementsAdminPage', () => {
   it('toAnnouncementRow: a quién va, estadísticas y «—» de notificados en la App de YEP', () => {
     const row = toAnnouncementRow(auto);
-    expect(row.audience).toBe('Automático: escucha apagada');
+    expect(row.audience).toBe('Automático: recepción de avisos interrumpida');
     expect(row.statusLabel).toBe('Publicado');
     expect(row.seen).toBe('1.200');
     expect(row.notified).toBe('9');
@@ -73,7 +73,7 @@ describe('AnnouncementsAdminPage', () => {
 
     expect(list).toHaveBeenLastCalledWith({ app: null, status: null });
     expect(root.querySelectorAll('[data-testid^="announcement-row-"]').length).toBe(2);
-    expect(root.textContent).toContain('Automático: escucha apagada');
+    expect(root.textContent).toContain('Automático: recepción de avisos interrumpida');
 
     page.setAppFilter('notifier');
     expect(list).toHaveBeenLastCalledWith({ app: 'notifier', status: null });

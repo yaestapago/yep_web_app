@@ -25,6 +25,7 @@ import { StatusChip, type StatusChipTone } from '../../../../shared/ui/status-ch
 import { Table } from '../../../../shared/ui/table/table';
 import { httpErrorMessage } from '../../../../shared/utils/http-error-message';
 import { InvoicesApiService } from '../../services/invoices-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 const VOUCHER_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 const VOUCHER_MAX_BYTES = 10 * 1024 * 1024;
@@ -32,6 +33,7 @@ const VOUCHER_MAX_BYTES = 10 * 1024 * 1024;
 @Component({
   selector: 'app-invoices-page',
   imports: [
+    HelpTip,
     DatePipe,
     FormsModule,
     Alert,

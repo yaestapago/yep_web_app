@@ -1,9 +1,12 @@
 <div class="section notifiers-section">
   <div class="section-toolbar">
     <div class="section-heading">
-      <h2 class="section-title">Notificadores</h2>
+      <div class="section-title-row">
+        <h2 class="section-title">Notificadores</h2>
+        <yep-help-tip id="notificador" />
+      </div>
       <p class="section-subtitle">
-        Estado de cada dispositivo según su último latido. Se actualiza solo cada
+        Estado de cada dispositivo según su última señal. Se actualiza solo cada
         {{ thresholds.refreshIntervalMs / 1000 }} s.
       </p>
     </div>
@@ -24,6 +27,48 @@
         </yep-button>
       }
     </div>
+  </div>
+
+  <!-- Videos de cómo se configura cada tipo, lado a lado en escritorio y apilados en celular. -->
+  <div class="notifiers-help">
+    <div class="notifiers-videos">
+      <app-help-video-disclosure
+        data-cy="notifiers-email-video"
+        [video]="emailNotifierVideo"
+        label="¿Cómo se configura el notificador de correo?"
+        playLabel="Mira el paso a paso"
+        [duration]="emailNotifierVideo.duration"
+        [waitForMedia]="emailNotifierVideo.waitForMedia"
+      />
+      <app-help-video-disclosure
+        data-cy="notifiers-android-video"
+        [video]="androidNotifierVideo"
+        label="¿Cómo conecto un celular Android?"
+        playLabel="Mira el paso a paso"
+        [duration]="androidNotifierVideo.duration"
+        [waitForMedia]="androidNotifierVideo.waitForMedia"
+      />
+    </div>
+    <!-- Tutoriales largos en Loom (pantalla real) para el reenvío del correo. -->
+    <p class="notifiers-loom" data-cy="notifiers-loom">
+      <span class="notifiers-loom__label">Tutoriales detallados del correo:</span>
+      @for (tutorial of emailLoomTutorials; track tutorial.url) {
+        <a
+          class="notifiers-loom__link"
+          [href]="tutorial.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="tutorial.label + ' (video en Loom, se abre en otra pestaña)'"
+        >
+          <svg lucideCirclePlay aria-hidden="true"></svg>
+          {{ tutorial.label }}
+          <svg lucideExternalLink class="notifiers-loom__external" aria-hidden="true"></svg>
+        </a>
+      }
+    </p>
+    @if (canManage()) {
+      <app-android-notifier-request />
+    }
   </div>
 
   <!-- Resumen de estados: solo cuando hay notificadores (cuatro ceros no dicen nada). -->
@@ -95,6 +140,7 @@
                       [tone]="statusChipTone[row.status.level]"
                       [label]="row.status.label"
                     />
+                    <yep-help-tip id="notificador-estado" />
                     @if (row.notifier.active && row.status.level !== 'online') {
                       <app-ask-zaira
                         label="¿Por qué?"
@@ -128,11 +174,11 @@
 
             @if (canManage() || hasDiagnostics(row.notifier)) {
               <div class="notifier-card__actions">
-                <!-- Diagnóstico de escucha: qué ve el celular y si Android lo dejó sordo. -->
+                <!-- Diagnóstico del notificador: qué ve el celular y si Android lo dejó sordo. -->
                 @if (hasDiagnostics(row.notifier)) {
                   <yep-icon-button
                     [icon]="diagnosticsIcon"
-                    label="Diagnóstico de escucha"
+                    label="Diagnóstico del notificador"
                     data-cy="notifier-diagnostics"
                     (clicked)="openDiagnostics(row.notifier)"
                   />
@@ -180,7 +226,7 @@
                     @if (hasDiagnostics(row.notifier)) {
                       <button yepMenuItem (click)="openDiagnostics(row.notifier)">
                         <svg lucideActivity aria-hidden="true"></svg>
-                        Diagnóstico de escucha
+                        Diagnóstico del notificador
                       </button>
                     }
                     <button yepMenuItem (click)="openConfig(row.notifier)">
@@ -208,11 +254,12 @@
               <yep-description-item label="Dispositivo">
                 {{ deviceLabel(row.notifier) }}
               </yep-description-item>
-              <yep-description-item label="Último latido">
+              <yep-description-item label="Última señal">
+                <yep-help-tip slot="help" id="notificador-ultima-senal" />
                 @if (row.status.lastSeenAt) {
                   {{ relative(row.status) }} · {{ row.status.lastSeenAt | date: 'short' }}
                 } @else {
-                  <span class="notifier-card__muted">sin latido</span>
+                  <span class="notifier-card__muted">sin señal</span>
                 }
               </yep-description-item>
               <yep-description-item label="Estado">
@@ -247,6 +294,7 @@
                     copyNotifierEmail(row.notifier.inboundAlias, row.notifier.id, 'forwardTo')
                   "
                 >
+                  <yep-help-tip slot="help" id="notificador-correo-alias" />
                   {{ row.notifier.inboundAlias }}
                 </yep-description-item>
               }
@@ -257,6 +305,7 @@
 
             @let bankSenderPatterns = notifierEmailSenderPatterns(row.notifier);
             <yep-card-section title="Direcciones de correo a declarar dentro del filtro">
+              <yep-help-tip slot="help" id="notificador-correo-filtro" />
               @if (bankSenderPatterns.length > 0) {
                 <div class="sender-row">
                   <span class="sender-row__label">De:</span>
@@ -297,7 +346,10 @@
     <!-- Tipo de notificador -->
     @if (!editingId()) {
       <div class="field">
-        <span class="field-label">Tipo de notificador</span>
+        <span class="field-label label-with-help">
+          Tipo de notificador
+          <yep-help-tip id="notificador-tipo" />
+        </span>
         <yep-radio-selection-list formControlName="kind" [options]="kindSelectionOptions()" />
       </div>
     }
@@ -362,7 +414,7 @@
                 ' · ' +
                 (account.isActive ? 'Activa' : 'Inactiva')
               "
-              [count]="showKeys ? 'Llaves que escucha esta cuenta' : ''"
+              [count]="showKeys ? 'Llaves por las que recibes avisos' : ''"
               [checked]="accountSelected"
               [disabled]="!!blockedReason && !accountSelected"
               (checkedChange)="toggleAccount(account.id, $event)"
@@ -387,12 +439,15 @@
               }
 
               @if (showKeys) {
-                <yep-check-option
-                  label="Cuenta directa"
-                  meta="Sin llave Bre-B"
-                  [checked]="isBreBKeySelected(directAccountFilterKey(account))"
-                  (checkedChange)="toggleBreBKey(directAccountFilterKey(account), $event)"
-                />
+                <div class="label-with-help">
+                  <yep-check-option
+                    label="Cuenta directa"
+                    meta="Sin llave Bre-B"
+                    [checked]="isBreBKeySelected(directAccountFilterKey(account))"
+                    (checkedChange)="toggleBreBKey(directAccountFilterKey(account), $event)"
+                  />
+                  <yep-help-tip id="cuenta-directa" />
+                </div>
 
                 @for (key of account.breBKeys; track key; let i = $index) {
                   <yep-check-option
@@ -420,7 +475,10 @@
       <div class="email-forwarding-help full-field">
         <div class="email-forwarding-help__header">
           <div>
-            <span class="field-label">Remitentes originales del banco</span>
+            <span class="field-label label-with-help">
+              Remitentes originales del banco
+              <yep-help-tip id="notificador-correo-filtro" />
+            </span>
             <p class="section-subtitle">
               Usa estos valores en el filtro de Gmail para identificar los correos del banco.
             </p>
@@ -477,7 +535,7 @@
   (saved)="onConfigSaved($event)"
 />
 
-<!-- Diagnóstico de escucha del celular emparejado (solo lectura) -->
+<!-- Diagnóstico del notificador del celular emparejado (solo lectura) -->
 <app-notifier-diagnostics-modal
   [open]="diagnosticsModalOpen()"
   [notifier]="diagnosticsNotifier()"

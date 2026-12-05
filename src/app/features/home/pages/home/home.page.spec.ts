@@ -1,15 +1,24 @@
-import { signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { AuthSessionService } from '../../../../core/services/auth-session.service';
+import { BillingStatusService } from '../../../../core/services/billing-status.service';
 import { AssistantChatService } from '../../../assistant/services/assistant-chat.service';
+import { SetupChecklist } from '../../../help/components/setup-checklist/setup-checklist';
 import { HomePage } from './home.page';
 
 const WHATSAPP_PREFIX = 'https://wa.me/573108019222?text=';
 const APP_MESSAGE = 'Hola YEP, quiero la app de YEP para mi celular';
 const APP_POST_URL = 'https://yaestapago.co/blog/app-movil-yep';
 const BLOG_URL = 'https://yaestapago.co/blog';
+
+@Component({ selector: 'app-setup-checklist', template: '' })
+class SetupChecklistStub {
+  readonly businessId = input.required<string | null>();
+  readonly hasNextStep = signal(false);
+}
 
 function whatsappMessage(link: HTMLAnchorElement): string {
   const href = link.getAttribute('href') ?? '';
@@ -21,6 +30,8 @@ describe('HomePage novedades', () => {
   let compiled: HTMLElement;
   let chatOpen: ReturnType<typeof signal<boolean>>;
   let isSupportUser: ReturnType<typeof signal<boolean>>;
+  const activeBusinessId = signal<string | null>(null);
+  const billingStatus = signal<{ state: 'ok' | 'blocked' } | null>(null);
 
   async function render() {
     const fixture = TestBed.createComponent(HomePage);
@@ -32,6 +43,8 @@ describe('HomePage novedades', () => {
   beforeEach(async () => {
     chatOpen = signal(false);
     isSupportUser = signal(false);
+    activeBusinessId.set('biz-1');
+    billingStatus.set({ state: 'ok' });
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [
@@ -40,10 +53,18 @@ describe('HomePage novedades', () => {
           provide: AuthSessionService,
           useValue: {
             user: signal({ firstName: 'Ana' }),
-            activeBusinessAccountId: signal('biz-1'),
+            activeBusinessAccountId: activeBusinessId,
             activeMembership: signal({ businessAccountId: 'biz-1', role: 'account_owner' }),
             isSuperUser: signal(false),
             isSupportUser,
+          },
+        },
+        {
+          provide: BillingStatusService,
+          useValue: {
+            status: billingStatus,
+            isBlocked: () => billingStatus()?.state === 'blocked',
+            isExempt: () => false,
           },
         },
         {
@@ -51,7 +72,12 @@ describe('HomePage novedades', () => {
           useValue: { open: chatOpen, toggle: () => chatOpen.update((open) => !open) },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(HomePage, {
+        remove: { imports: [SetupChecklist] },
+        add: { imports: [SetupChecklistStub] },
+      })
+      .compileComponents();
   });
 
   function featuredBanner(): HTMLElement {
@@ -61,6 +87,30 @@ describe('HomePage novedades', () => {
   function newsCard(): HTMLElement {
     return compiled.querySelector('yep-card.home-news') as HTMLElement;
   }
+
+  it('actualiza el checklist cuando cambia el negocio activo', async () => {
+    const fixture = await render();
+    const checklist = fixture.debugElement.query(By.directive(SetupChecklistStub))
+      .componentInstance as SetupChecklistStub;
+
+    expect(checklist.businessId()).toBe('biz-1');
+    activeBusinessId.set('biz-2');
+    fixture.detectChanges();
+    expect(checklist.businessId()).toBe('biz-2');
+  });
+
+  it('espera el estado de cobro y deja Inicio disponible si el negocio está bloqueado', async () => {
+    billingStatus.set(null);
+    const fixture = await render();
+    const checklist = fixture.debugElement.query(By.directive(SetupChecklistStub))
+      .componentInstance as SetupChecklistStub;
+
+    expect(checklist.businessId()).toBeNull();
+    billingStatus.set({ state: 'blocked' });
+    fixture.detectChanges();
+    expect(checklist.businessId()).toBeNull();
+    expect(featuredBanner()).not.toBeNull();
+  });
 
   it('presenta a Zaira como la novedad principal', async () => {
     await render();

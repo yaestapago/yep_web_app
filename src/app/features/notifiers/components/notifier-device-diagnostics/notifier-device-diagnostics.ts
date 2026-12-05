@@ -48,8 +48,8 @@ export const DISCARD_REASON_COPY: Record<NotifierDiscardReason, ReasonCopy> = {
     hint: 'El texto no coincide con un ingreso que sepamos leer. Escríbenos para revisarlo.',
   },
   package_not_watched: {
-    label: 'App no escuchada',
-    hint: 'Llegó por una app de banco o de SMS que este celular no está escuchando.',
+    label: 'App sin configurar',
+    hint: 'Llegó por una app de banco o de SMS que no está configurada en este notificador.',
   },
 };
 

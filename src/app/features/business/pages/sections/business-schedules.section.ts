@@ -53,6 +53,7 @@ import {
   startOfWeek,
 } from '../../../../shared/utils/week-dates';
 import { BusinessAccountsApiService } from '../../services/business-accounts-api.service';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 interface DayColumn {
   day: DayOfWeek;
@@ -246,6 +247,7 @@ function findOverlaps(
 @Component({
   selector: 'app-business-schedules-section',
   imports: [
+    HelpTip,
     ReactiveFormsModule,
     Alert,
     Button,

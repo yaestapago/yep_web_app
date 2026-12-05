@@ -1,7 +1,10 @@
 <div class="section">
   <div class="section-toolbar">
     <div class="section-heading">
-      <h2 class="section-title">Cuentas bancarias</h2>
+      <div class="section-title-row">
+        <h2 class="section-title">Cuentas bancarias</h2>
+        <yep-help-tip id="cuenta-bancaria" />
+      </div>
       <p class="section-subtitle">Cuentas donde se reciben los pagos de este negocio.</p>
     </div>
     <div class="accounts-toolbar__actions">
@@ -82,8 +85,12 @@
             <tr>
               <th>Cuenta</th>
               <th>Banco y tipo</th>
-              <th class="num">Llave Bre-B</th>
-              <th>Sede</th>
+              <th class="num">
+                <span class="label-with-help">Llave Bre-B <yep-help-tip id="llave-breb" /></span>
+              </th>
+              <th>
+                <span class="label-with-help">Sede <yep-help-tip id="cuenta-sedes" /></span>
+              </th>
               <th>Estado</th>
               @if (canManage()) {
                 <th class="actions"><span class="accounts-sr-only">Acciones</span></th>
@@ -181,7 +188,7 @@
     </div>
 
     <label class="field full-field accounts-textarea">
-      <span class="field-label">Llaves Bre-B</span>
+      <span class="field-label label-with-help">Llaves Bre-B <yep-help-tip id="llave-breb" /></span>
       <textarea
         formControlName="breBKeys"
         rows="3"
@@ -211,7 +218,7 @@
     </div>
 
     <div class="field full-field accounts-locations">
-      <span class="field-label">Sedes</span>
+      <span class="field-label label-with-help">Sedes <yep-help-tip id="cuenta-sedes" /></span>
       @if (locations().length === 0) {
         <p class="section-subtitle">
           Aún no hay sedes. Crea una en

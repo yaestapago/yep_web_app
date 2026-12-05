@@ -5,8 +5,12 @@
   min-width: 0;
 }
 
+/* Etiqueta + ícono de ayuda opcional (`[slot=help]`). */
 .yep-description-item__label {
+  align-items: center;
   color: var(--color-text-muted);
+  display: flex;
+  gap: var(--space-1);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   line-height: 1.4;

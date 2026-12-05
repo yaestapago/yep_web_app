@@ -69,7 +69,7 @@ describe('app-release-form · política de versión', () => {
       body: 'Actualiza a la versión 1.0.10 para seguir recibiendo las mejoras.',
     });
     expect(defaultUpdateCopy('notifier', '1.0.10', true).body).toContain(
-      'la escucha de pagos sigue funcionando mientras tanto',
+      'seguirás recibiendo avisos de pago mientras tanto',
     );
     expect(defaultUpdateCopy('yep', '1.2.0', true).body).toBe(
       'Tu versión ya no es compatible. Actualiza a la versión 1.2.0.',

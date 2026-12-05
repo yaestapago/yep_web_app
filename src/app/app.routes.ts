@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { CanMatchFn, RedirectFunction, Router, Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { businessManagementGuard } from './core/guards/business-management.guard';
@@ -24,6 +24,51 @@ function redirectToActiveBusinessDashboard(): string {
   const businessId = session.activeBusinessAccountId();
   return businessId ? `/businesses/${businessId}/dashboard` : '/businesses';
 }
+
+/** Rutas del Centro de ayuda; se montan con y sin shell (ver `helpWithoutBusinessMatch`). */
+function helpRoutes(standalone = false): Routes {
+  return [
+    {
+      path: '',
+      pathMatch: 'full',
+      data: { standalone },
+      loadComponent: () =>
+        import('./features/help/pages/help-center/help-center.page').then((m) => m.HelpCenterPage),
+    },
+    {
+      path: ':articleId',
+      data: { standalone },
+      loadComponent: () =>
+        import('./features/help/pages/help-article/help-article.page').then(
+          (m) => m.HelpArticlePage,
+        ),
+    },
+  ];
+}
+
+/** `/ayuda` y `/ayuda/:articleId` → `/help…`. */
+function helpAliasRoutes(): Routes {
+  const redirectToHelp: RedirectFunction = ({ params, queryParams, fragment }) =>
+    inject(Router).createUrlTree(params['articleId'] ? ['/help', params['articleId']] : ['/help'], {
+      queryParams,
+      fragment: fragment ?? undefined,
+    });
+  return [
+    { path: '', pathMatch: 'full', redirectTo: redirectToHelp },
+    { path: ':articleId', redirectTo: redirectToHelp },
+  ];
+}
+
+/**
+ * El Centro de ayuda es público. Sin sesión (p. ej. un enlace desde YEP Notifyer) o con sesión
+ * pero sin negocio activo (onboarding) se muestra sin shell. Equipo interno y clientes con
+ * negocio usan la versión con shell.
+ */
+const helpWithoutBusinessMatch: CanMatchFn = () => {
+  const session = inject(AuthSessionService);
+  if (!session.isAuthenticated()) return true;
+  return !session.isInternalOpsUser() && !session.ensureActiveBusiness();
+};
 
 export const routes: Routes = [
   {
@@ -60,16 +105,37 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/business/pages/onboarding/onboarding.page').then((m) => m.OnboardingPage),
   },
+  // Centro de ayuda sin shell, solo para quien ya inició sesión pero aún no tiene negocio
+  // (onboarding): el shell exige negocio activo y lo devolvería al onboarding. Para todos los
+  // demás `canMatch` falla y `/help` cae en la versión con shell de más abajo.
+  {
+    path: 'help',
+    canMatch: [helpWithoutBusinessMatch],
+    children: helpRoutes(true),
+  },
+  // Alias en español del Centro de ayuda, para todos (luego `/help` elige con o sin shell).
+  { path: 'ayuda', children: helpAliasRoutes() },
   {
     path: '',
     component: Shell,
     canActivate: [businessGuard],
     children: [
+      // Centro de ayuda (`/ayuda` redirige aquí desde arriba).
+      { path: 'help', children: helpRoutes() },
       {
         path: '__ops/notifier-rules',
         canActivate: [superAdminGuard],
         loadComponent: () =>
           import('./features/banks/pages/bank-admin/bank-admin.page').then((m) => m.BankAdminPage),
+      },
+      {
+        // Banco de comprobantes por banco emisor (backend/docs/whatsapp-validacion/plan.md, T13).
+        path: '__ops/receipt-bank',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./features/receipt-bank/pages/receipt-bank-admin/receipt-bank-admin.page').then(
+            (m) => m.ReceiptBankAdminPage,
+          ),
       },
       {
         // Conversaciones de Zaira: alertas, transcripciones y gasto del mes.

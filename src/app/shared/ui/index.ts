@@ -32,3 +32,5 @@ export * from './check-group/check-option';
 export * from './menu/menu';
 export * from './menu/menu-item';
 export * from './button/button-link';
+export * from './help-tip/help-tip';
+export { CountBadge } from './count-badge/count-badge';

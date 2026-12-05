@@ -48,6 +48,7 @@ import { AskZaira } from '../../../assistant/components/ask-zaira/ask-zaira';
 import { TtsPlaybackService } from '../../../source-events/services/tts-playback.service';
 import { AutoFitRowsDirective } from './auto-fit-rows.directive';
 import { DashboardPager } from './dashboard-pager';
+import { HelpTip } from '../../../../shared/ui/help-tip/help-tip';
 
 const SOURCE_LABELS: Record<SourceEventType, string> = {
   WHATSAPP_INBOUND: 'WhatsApp',
@@ -105,6 +106,7 @@ const SOURCE_PHRASES: Record<SourceEventType, string> = {
 @Component({
   selector: 'app-dashboard-events',
   imports: [
+    HelpTip,
     CurrencyPipe,
     DatePipe,
     FormsModule,
