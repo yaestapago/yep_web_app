@@ -1,7 +1,7 @@
 <div class="garland" [class.garland--animated]="animated()" aria-hidden="true">
   @for (color of bulbs; track $index) {
     <span class="segment">
-      <span class="bulb" [class]="'bulb--' + color"></span>
+      <span class="bulb" [class]="'bulb--' + color" [style.--i]="$index"></span>
     </span>
   }
 </div>

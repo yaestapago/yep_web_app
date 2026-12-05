@@ -62,26 +62,45 @@
   background: var(--navidad-red);
 }
 
+/*
+ * Parpadeo «con estilo» (igual a la landing): una ola que recorre la guirnalda de izquierda a
+ * derecha. Cada bombillo se enciende, se mece un poco y baja a media luz; el retraso sale de su
+ * posición (--i). Plano, sin brillos: solo opacidad, escala y giro.
+ */
+.bulb {
+  transform-origin: 50% 0;
+}
+
 .garland--animated .bulb {
-  animation: navidad-twinkle 3.2s ease-in-out infinite;
+  animation: navidad-chase 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.1s);
 }
 
-.garland--animated .segment:nth-child(3n + 2) .bulb {
-  animation-delay: -1.1s;
-}
-
-.garland--animated .segment:nth-child(3n) .bulb {
-  animation-delay: -2.2s;
-}
-
-@keyframes navidad-twinkle {
+@keyframes navidad-chase {
   0%,
   100% {
-    opacity: 1;
+    opacity: 0.35;
+    transform: scale(0.9) rotate(0deg);
   }
 
-  50% {
-    opacity: 0.6;
+  12% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  24% {
+    opacity: 1;
+    transform: scale(1) rotate(5deg);
+  }
+
+  36% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  55% {
+    opacity: 0.35;
+    transform: scale(0.9) rotate(0deg);
   }
 }
 
