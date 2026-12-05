@@ -52,6 +52,10 @@ export const NAVIDAD_PALETTE = {
   /** Copos del canvas: relleno papel con un borde tinta al 22 % (se ven sobre claro y sobre tinta). */
   flakeFill: 'rgba(244, 248, 247, 0.95)',
   flakeEdge: 'rgba(1, 46, 49, 0.22)',
+  /** Cara de Santa. */
+  skin: '#F2C29B',
+  /** Renos: café cálido plano (se lee sobre papel y sobre tinta). */
+  reindeer: '#A8744F',
 } as const;
 
 /** Tiempos del muñeco de nieve (ms). */
@@ -66,6 +70,8 @@ export interface SnowmanTiming {
   /** Probabilidad de detenerse a saludar a mitad de camino. */
   waveChance: number;
   bubbleMs: number;
+  /** Si Santa está en escena, vuelve a intentarlo tras esta espera. */
+  retryMs: number;
 }
 
 export const SNOWMAN_TIMING: SnowmanTiming = {
@@ -75,9 +81,10 @@ export const SNOWMAN_TIMING: SnowmanTiming = {
   intervalMaxMs: 240_000,
   walkMinMs: 12_000,
   walkMaxMs: 18_000,
-  waveMs: 2_400,
+  waveMs: 3_200,
   waveChance: 1 / 3,
-  bubbleMs: 2_000,
+  bubbleMs: 3_000,
+  retryMs: 5_000,
 };
 
 /** `?navidad=demo`: aparece al segundo, vuelve a los 4 s y siempre saluda (para revisarlo). */
@@ -88,7 +95,79 @@ export const SNOWMAN_DEMO_TIMING: SnowmanTiming = {
   intervalMinMs: 4_000,
   intervalMaxMs: 4_000,
   waveChance: 1,
+  retryMs: 1_000,
 };
+
+/** Tiempos de Santa en su trineo (ms). */
+export interface SantaTiming {
+  firstMinMs: number;
+  firstMaxMs: number;
+  intervalMinMs: number;
+  intervalMaxMs: number;
+  flightMinMs: number;
+  flightMaxMs: number;
+  /** Globo a mitad de camino (centrado en la mitad del vuelo, cuando va más despacio). */
+  bubbleMs: number;
+  /** Si el muñeco está en escena, vuelve a intentarlo tras esta espera. */
+  retryMs: number;
+}
+
+export const SANTA_TIMING: SantaTiming = {
+  firstMinMs: 45_000,
+  firstMaxMs: 90_000,
+  intervalMinMs: 240_000,
+  intervalMaxMs: 420_000,
+  flightMinMs: 10_000,
+  flightMaxMs: 14_000,
+  bubbleMs: 3_500,
+  retryMs: 5_000,
+};
+
+/**
+ * `?navidad=demo`: Santa sale al segundo y vuelve a los 3 s; como nunca coincide con el muñeco,
+ * los dos se van turnando (ver `navidad-director.ts`).
+ */
+export const SANTA_DEMO_TIMING: SantaTiming = {
+  ...SANTA_TIMING,
+  firstMinMs: 1_000,
+  firstMaxMs: 1_000,
+  intervalMinMs: 3_000,
+  intervalMaxMs: 3_000,
+  retryMs: 1_000,
+};
+
+/** Lo que dice Santa a mitad de camino: una al azar (sin repetir la anterior). Edítalas aquí. */
+export const SANTA_PHRASES: readonly string[] = [
+  '¡Jo, jo, jo! Este año nada de pantallazos falsos: con YEP, ya está pago.',
+  '¡Jo, jo, jo! Reviso mi lista dos veces… y mis pagos, en YEP.',
+  '¡Jo, jo, jo! Hasta los renos pagan por transferencia. YEP te avisa.',
+  '¡Jo, jo, jo! Entrega tranquilo esta Navidad: con YEP, ya está pago.',
+  '¡Jo, jo, jo! Un pantallazo no es un pago. Mira el aviso en YEP.',
+];
+
+/** Lo que dice el muñeco al saludar o al tocarlo: una al azar (sin repetir la anterior). Cortas. */
+export const SNOWMAN_PHRASES: readonly string[] = [
+  '¡Felices fiestas!',
+  '¿Ya está pago? Mira el aviso en YEP.',
+  'Copos de nieve, sí. Pantallazos falsos, no.',
+  'Brrr… ¡acaba de llegar una transferencia!',
+  'Tu equipo ya sabe que llegó el pago. Tú, tranquilo.',
+  'Ni el frío me congela como un pantallazo editado.',
+  'Este diciembre, entrega tranquilo con YEP.',
+  'Te aviso por WhatsApp y en la web. ¡Jo, jo… digo, brrr!',
+];
+
+/** Una frase al azar de `phrases`, distinta de `previous` si hay más de una. */
+export function pickPhrase(
+  phrases: readonly string[],
+  previous: string,
+  random: () => number,
+): string {
+  const count = phrases.length;
+  let index = Math.min(count - 1, Math.floor(random() * count));
+  if (count > 1 && phrases[index] === previous) index = (index + 1) % count;
+  return phrases[index] ?? '';
+}
 
 /** Inyectables para pruebas: configuración, reloj y azar. */
 export const NAVIDAD_CONFIG_TOKEN = new InjectionToken<NavidadConfig>('NAVIDAD_CONFIG', {

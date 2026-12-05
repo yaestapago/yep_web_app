@@ -20,18 +20,20 @@ import {
   isNavidadActive,
   isSnowRoute,
 } from './navidad.config';
+import { NavidadSanta } from './santa/navidad-santa';
 import { NavidadSnow } from './snow/navidad-snow';
 import { NavidadSnowman } from './snowman/navidad-snowman';
 
 /**
  * Decoración navideña de toda la web. Se monta una sola vez en `app.html` y decide aquí qué
- * mostrar: nada fuera de fecha; nieve y guirnalda solo en pantallas de entrada; el muñeco en
- * toda la app. Nada se pinta hasta el primer render en el navegador (SSR y pruebas seguros) y
- * con `prefers-reduced-motion: reduce` no hay nieve, ni parpadeo, ni muñeco.
+ * mostrar: nada fuera de fecha; nieve y guirnalda según `snowEverywhere`; el muñeco y Santa en
+ * toda la app (nunca a la vez: `NavidadDirector`). Nada se pinta hasta el primer render en el
+ * navegador (SSR y pruebas seguros) y con `prefers-reduced-motion: reduce` no hay nieve, ni
+ * parpadeo, ni muñeco, ni Santa.
  */
 @Component({
   selector: 'yep-navidad',
-  imports: [NavidadSnow, NavidadGarland, NavidadSnowman],
+  imports: [NavidadSnow, NavidadGarland, NavidadSanta, NavidadSnowman],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     'aria-hidden': 'true',
@@ -39,6 +41,8 @@ import { NavidadSnowman } from './snowman/navidad-snowman';
     '[style.--navidad-carrot]': 'palette.carrot',
     '[style.--navidad-snow]': 'palette.snow',
     '[style.--navidad-paper]': 'palette.paper',
+    '[style.--navidad-skin]': 'palette.skin',
+    '[style.--navidad-reindeer]': 'palette.reindeer',
   },
   template: `
     @if (ready() && active()) {
@@ -47,6 +51,10 @@ import { NavidadSnowman } from './snowman/navidad-snowman';
       }
       @if (showGarland()) {
         <yep-navidad-garland [animated]="!reducedMotion()" />
+      }
+      <!-- Santa antes que el muñeco: en ?navidad=demo sale primero y luego se turnan. -->
+      @if (showSanta()) {
+        <yep-navidad-santa [demo]="demo()" />
       }
       @if (showSnowman()) {
         <yep-navidad-snowman [demo]="demo()" />
@@ -71,7 +79,7 @@ export class Navidad {
   /** Verdadero tras el primer render en el navegador. */
   readonly ready = signal(false);
   readonly reducedMotion = signal(false);
-  /** `?navidad=demo`: el muñeco aparece enseguida (ver README). */
+  /** `?navidad=demo`: Santa y el muñeco aparecen enseguida y se turnan (ver README). */
   readonly demo = signal(false);
 
   private readonly url = toSignal(
@@ -91,6 +99,7 @@ export class Navidad {
   readonly showSnow = computed(() => this.entryScreen() && !this.reducedMotion());
   readonly showGarland = computed(() => this.entryScreen());
   readonly showSnowman = computed(() => !this.reducedMotion());
+  readonly showSanta = computed(() => !this.reducedMotion());
 
   constructor() {
     afterNextRender(() => {

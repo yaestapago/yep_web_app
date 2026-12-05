@@ -64,8 +64,9 @@ describe('Navidad', () => {
     vi.restoreAllMocks();
   });
 
-  it('en pantallas de entrada monta nieve, guirnalda y muñeco', async () => {
+  it('en pantallas de entrada monta nieve, guirnalda, muñeco y Santa', async () => {
     const fixture = await render('/login');
+    expect(query(fixture, 'yep-navidad-santa')).toBeTruthy();
     expect(query(fixture, 'yep-navidad-snow canvas')).toBeTruthy();
     expect(query(fixture, 'yep-navidad-garland .garland--animated')).toBeTruthy();
     expect(query(fixture, 'yep-navidad-snowman')).toBeTruthy();
@@ -91,19 +92,22 @@ describe('Navidad', () => {
     expect(query(fixture, 'yep-navidad-snowman')).toBeTruthy();
   });
 
-  it('no monta nada antes de la temporada', async () => {
+  it('no monta nada antes de la temporada (ni a Santa)', async () => {
     const fixture = await render('/login', new Date(2026, 10, 30, 12, 0, 0));
+    expect(query(fixture, 'yep-navidad-santa')).toBeNull();
     expect((fixture.nativeElement as HTMLElement).children.length).toBe(0);
   });
 
-  it('no monta nada desde el 7 de enero', async () => {
+  it('no monta nada desde el 7 de enero (ni a Santa)', async () => {
     const fixture = await render('/login', new Date(2027, 0, 7, 0, 0, 1));
+    expect(query(fixture, 'yep-navidad-santa')).toBeNull();
     expect((fixture.nativeElement as HTMLElement).children.length).toBe(0);
   });
 
-  it('con prefers-reduced-motion apaga nieve, parpadeo y muñeco', async () => {
+  it('con prefers-reduced-motion apaga nieve, parpadeo, muñeco y Santa', async () => {
     reducedMotion = true;
     const fixture = await render('/login');
+    expect(query(fixture, 'yep-navidad-santa')).toBeNull();
     expect(query(fixture, 'yep-navidad-snow')).toBeNull();
     expect(query(fixture, 'yep-navidad-snowman')).toBeNull();
     expect(query(fixture, 'yep-navidad-garland .garland')).toBeTruthy();

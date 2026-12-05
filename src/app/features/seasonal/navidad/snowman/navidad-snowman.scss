@@ -144,9 +144,23 @@
   left: 50%;
   line-height: var(--line-height-snug);
   padding: var(--space-1) var(--space-2);
+  max-width: calc(var(--space-10) * 4);
   position: absolute;
+  text-align: center;
   transform: translateX(-50%);
-  white-space: nowrap;
+  width: max-content;
+}
+
+/* Cerca de un borde (al tocarlo), el globo se abre hacia adentro para no salirse. */
+.bubble--start {
+  left: 0;
+  transform: none;
+}
+
+.bubble--end {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 
 @keyframes navidad-walk {
@@ -203,6 +217,11 @@
 @media (max-width: 640px) {
   :host {
     --snowman-height: var(--space-9);
+  }
+
+  .bubble {
+    font-size: var(--font-size-xs);
+    max-width: calc(var(--space-10) * 3.25);
   }
 }
 

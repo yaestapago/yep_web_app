@@ -6,10 +6,15 @@
     [style.--navidad-walk-ms]="walkMs() + 'ms'"
   >
     @if (bubble()) {
-      <span class="bubble">¡Felices fiestas!</span>
+      <span
+        class="bubble"
+        [class.bubble--start]="bubbleAlign() === 'start'"
+        [class.bubble--end]="bubbleAlign() === 'end'"
+        >{{ phrase() }}</span
+      >
     }
     <!-- Mismo dibujo que snowman.svg (copiado en docs/design-system/navidad/ para la landing). -->
-    <svg class="figure" viewBox="0 0 96 120" focusable="false" (click)="greet()">
+    <svg class="figure" viewBox="0 0 96 120" focusable="false" (click)="greet($event)">
       <g class="bob">
         <g class="branch">
           <path d="M34 54 L13 42 M19 45.5 L17 37 M16.5 43.5 L9 45" />

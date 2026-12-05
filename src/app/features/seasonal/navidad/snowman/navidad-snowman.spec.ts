@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NAVIDAD_RANDOM } from '../navidad.config';
+import { NavidadDirector } from '../navidad-director';
+import { NAVIDAD_RANDOM, SNOWMAN_PHRASES } from '../navidad.config';
 import { NavidadSnowman } from './navidad-snowman';
 
 /** Azar controlado: devuelve los valores en orden y luego 0,5. */
@@ -57,9 +58,9 @@ describe('NavidadSnowman', () => {
     expect(snowman.phase()).toBe('walking');
   });
 
-  it('a veces se detiene a la mitad, saluda y sigue', () => {
-    // primera (15 s), cruce (12 s), saluda (0 < 1/3), derecha→izquierda
-    const snowman = create(sequence(0, 0, 0, 0.9));
+  it('a veces se detiene a la mitad, saluda con una frase de la config y sigue', () => {
+    // primera (15 s), cruce (12 s), saluda (0 < 1/3), derecha→izquierda, frase (0 → la primera)
+    const snowman = create(sequence(0, 0, 0, 0.9, 0));
     advance(15_000);
     expect(snowman.direction()).toBe('rtl');
     advance(5_999);
@@ -67,21 +68,45 @@ describe('NavidadSnowman', () => {
     advance(1);
     expect(snowman.phase()).toBe('waving');
     expect(walker()?.classList).toContain('walker--waving');
-    advance(2_400);
+    expect(walker()?.querySelector('.bubble')?.textContent?.trim()).toBe(SNOWMAN_PHRASES[0]);
+    advance(3_200);
     expect(snowman.phase()).toBe('walking');
-    // 12 s de cruce + 2,4 s de saludo
+    expect(snowman.bubble()).toBe(false);
+    // 12 s de cruce + 3,2 s de saludo
     advance(6_000);
     expect(snowman.phase()).toBe('idle');
   });
 
-  it('al tocarlo dice «¡Felices fiestas!» 2 s', () => {
-    const snowman = create(sequence(0, 0, 0.9));
+  it('al tocarlo dice una frase de la config 3 s, sin repetir la anterior', () => {
+    // primera, cruce, sin saludo, dirección; luego dos frases que caen en la misma (0,3)
+    const snowman = create(sequence(0, 0, 0.9, 0.2, 0.3, 0.3));
     advance(15_000);
     snowman.greet();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('¡Felices fiestas!');
-    advance(2_000);
+    const first = snowman.phrase();
+    expect(SNOWMAN_PHRASES).toContain(first);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(first);
+    advance(3_000);
     expect(snowman.bubble()).toBe(false);
+    snowman.greet();
+    expect(SNOWMAN_PHRASES).toContain(snowman.phrase());
+    expect(snowman.phrase()).not.toBe(first);
+  });
+
+  it('si Santa está en escena, espera su turno', () => {
+    const snowman = create(sequence(0, 0, 0.9, 0.2));
+    const director = TestBed.inject(NavidadDirector);
+    director.claim('santa');
+    advance(15_000);
+    expect(snowman.phase()).toBe('idle');
+    advance(5_000);
+    expect(snowman.phase()).toBe('idle');
+    director.release('santa');
+    advance(5_000);
+    expect(snowman.phase()).toBe('walking');
+    expect(director.onStage).toBe('snowman');
+    advance(12_000);
+    expect(director.onStage).toBeNull();
   });
 
   it('con la pestaña oculta se salta el turno', () => {
