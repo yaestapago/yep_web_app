@@ -87,7 +87,7 @@ export class Navidad {
     this.url();
     return isNavidadActive(this.now(), this.config);
   });
-  readonly entryScreen = computed(() => isSnowRoute(this.url()));
+  readonly entryScreen = computed(() => isSnowRoute(this.url(), this.config));
   readonly showSnow = computed(() => this.entryScreen() && !this.reducedMotion());
   readonly showGarland = computed(() => this.entryScreen());
   readonly showSnowman = computed(() => !this.reducedMotion());

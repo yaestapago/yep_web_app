@@ -25,21 +25,29 @@ describe('navidad.config', () => {
   });
 
   describe('isSnowRoute', () => {
-    it('reconoce las pantallas de entrada, con o sin query', () => {
-      expect(isSnowRoute('/login')).toBe(true);
-      expect(isSnowRoute('/login?returnUrl=%2Fbusinesses')).toBe(true);
-      expect(isSnowRoute('/register')).toBe(true);
-      expect(isSnowRoute('/forgot-password')).toBe(true);
-      expect(isSnowRoute('/reset-password?token=abc')).toBe(true);
-      expect(isSnowRoute('/onboarding')).toBe(true);
+    const entryOnly = { ...NAVIDAD_CONFIG, snowEverywhere: false };
+
+    it('con snowEverywhere hay nieve en todas las pantallas', () => {
+      const everywhere = { ...NAVIDAD_CONFIG, snowEverywhere: true };
+      expect(isSnowRoute('/businesses/abc/dashboard', everywhere)).toBe(true);
+      expect(isSnowRoute('/settings', everywhere)).toBe(true);
     });
 
-    it('no pone nieve en las pantallas de trabajo', () => {
-      expect(isSnowRoute('/')).toBe(false);
-      expect(isSnowRoute('/businesses')).toBe(false);
-      expect(isSnowRoute('/businesses/abc/dashboard')).toBe(false);
-      expect(isSnowRoute('/settings')).toBe(false);
-      expect(isSnowRoute('/login-history')).toBe(false);
+    it('solo en entrada: reconoce las pantallas de entrada, con o sin query', () => {
+      expect(isSnowRoute('/login', entryOnly)).toBe(true);
+      expect(isSnowRoute('/login?returnUrl=%2Fbusinesses', entryOnly)).toBe(true);
+      expect(isSnowRoute('/register', entryOnly)).toBe(true);
+      expect(isSnowRoute('/forgot-password', entryOnly)).toBe(true);
+      expect(isSnowRoute('/reset-password?token=abc', entryOnly)).toBe(true);
+      expect(isSnowRoute('/onboarding', entryOnly)).toBe(true);
+    });
+
+    it('solo en entrada: no pone nieve en las pantallas de trabajo', () => {
+      expect(isSnowRoute('/', entryOnly)).toBe(false);
+      expect(isSnowRoute('/businesses', entryOnly)).toBe(false);
+      expect(isSnowRoute('/businesses/abc/dashboard', entryOnly)).toBe(false);
+      expect(isSnowRoute('/settings', entryOnly)).toBe(false);
+      expect(isSnowRoute('/login-history', entryOnly)).toBe(false);
     });
   });
 });

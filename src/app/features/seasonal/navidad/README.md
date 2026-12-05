@@ -9,11 +9,12 @@ toda la app de vez en cuando. Diseño común con la landing: `docs/design-system
 Todo sale de `navidad.config.ts`:
 
 ```ts
-export const NAVIDAD_CONFIG = { enabled: true, start: '2026-12-01', end: '2027-01-07' };
+export const NAVIDAD_CONFIG = { enabled: true, start: '2026-12-01', end: '2027-01-07', snowEverywhere: true };
 ```
 
 - Fechas en hora local; `end` es exclusivo: **el 7 de enero de 2027 se apaga sola**, sin desplegar.
 - Para apagarla antes: `enabled: false`.
+- Nieve y guirnalda en toda la app: `snowEverywhere: true` (actual). Con `false`, solo en las pantallas de entrada (`NAVIDAD_SNOW_ROUTES`).
 - Para el próximo año: cambia `start` y `end`.
 - Fuera de fecha no se pinta nada y, como se monta con `@defer (on idle)`, su código se descarga
   aparte, después de que la app ya cargó.

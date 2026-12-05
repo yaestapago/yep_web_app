@@ -13,17 +13,23 @@ export interface NavidadConfig {
   start: string;
   /** Día en que se apaga solo (`YYYY-MM-DD`, exclusivo). */
   end: string;
+  /**
+   * `true`: nieve y guirnalda en TODA la app (decisión del dueño, dic. 2026).
+   * `false`: solo en las pantallas de entrada de `NAVIDAD_SNOW_ROUTES`.
+   */
+  snowEverywhere: boolean;
 }
 
 export const NAVIDAD_CONFIG: NavidadConfig = {
   enabled: true,
   start: '2026-12-01',
   end: '2027-01-07',
+  snowEverywhere: true,
 };
 
 /**
- * Pantallas de entrada: las únicas con nieve y guirnalda. Las de trabajo (panel, tablas) no la
- * llevan: distrae y gasta batería. El muñeco sí pasa por toda la app.
+ * Pantallas de entrada: con `snowEverywhere: false`, las únicas con nieve y guirnalda.
+ * El muñeco pasa por toda la app en cualquier caso.
  */
 export const NAVIDAD_SNOW_ROUTES: readonly string[] = [
   '/login',
@@ -110,8 +116,9 @@ export function isNavidadActive(now: Date, config: NavidadConfig = NAVIDAD_CONFI
   return time >= localDay(config.start).getTime() && time < localDay(config.end).getTime();
 }
 
-/** ¿La URL es una pantalla de entrada (con nieve y guirnalda)? */
-export function isSnowRoute(url: string): boolean {
+/** ¿Esta URL lleva nieve y guirnalda? Con `snowEverywhere`, todas; si no, las de entrada. */
+export function isSnowRoute(url: string, config: NavidadConfig = NAVIDAD_CONFIG): boolean {
+  if (config.snowEverywhere) return true;
   const path = url.split(/[?#]/)[0] || '/';
   return NAVIDAD_SNOW_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
 }

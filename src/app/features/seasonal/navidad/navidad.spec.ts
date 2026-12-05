@@ -3,7 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { Navidad } from './navidad';
-import { NAVIDAD_NOW } from './navidad.config';
+import { NAVIDAD_CONFIG, NAVIDAD_CONFIG_TOKEN, NAVIDAD_NOW, NavidadConfig } from './navidad.config';
+
+const ENTRY_ONLY: NavidadConfig = { ...NAVIDAD_CONFIG, snowEverywhere: false };
 
 @Component({ template: '' })
 class EmptyPage {}
@@ -14,7 +16,11 @@ describe('Navidad', () => {
   let reducedMotion = false;
   const view = document.defaultView as unknown as { matchMedia?: unknown };
 
-  async function render(url: string, now = DURING): Promise<ComponentFixture<Navidad>> {
+  async function render(
+    url: string,
+    now = DURING,
+    config: NavidadConfig = NAVIDAD_CONFIG,
+  ): Promise<ComponentFixture<Navidad>> {
     TestBed.configureTestingModule({
       imports: [Navidad],
       providers: [
@@ -24,6 +30,7 @@ describe('Navidad', () => {
           { path: 'businesses', component: EmptyPage },
         ]),
         { provide: NAVIDAD_NOW, useValue: () => now },
+        { provide: NAVIDAD_CONFIG_TOKEN, useValue: config },
       ],
     });
     const fixture = TestBed.createComponent(Navidad);
@@ -70,8 +77,15 @@ describe('Navidad', () => {
     expect(query(fixture, 'yep-navidad-snow')).toBeTruthy();
   });
 
-  it('en pantallas de trabajo no monta nieve ni guirnalda, solo el muñeco', async () => {
+  it('con snowEverywhere (configuración actual) también hay nieve y guirnalda en el trabajo', async () => {
     const fixture = await render('/businesses');
+    expect(query(fixture, 'yep-navidad-snow canvas')).toBeTruthy();
+    expect(query(fixture, 'yep-navidad-garland')).toBeTruthy();
+    expect(query(fixture, 'yep-navidad-snowman')).toBeTruthy();
+  });
+
+  it('solo en entrada: en pantallas de trabajo no monta nieve ni guirnalda, solo el muñeco', async () => {
+    const fixture = await render('/businesses', DURING, ENTRY_ONLY);
     expect(query(fixture, 'yep-navidad-snow')).toBeNull();
     expect(query(fixture, 'yep-navidad-garland')).toBeNull();
     expect(query(fixture, 'yep-navidad-snowman')).toBeTruthy();
@@ -96,8 +110,8 @@ describe('Navidad', () => {
     expect(query(fixture, 'yep-navidad-garland .garland--animated')).toBeNull();
   });
 
-  it('la nieve se va al navegar a una pantalla de trabajo', async () => {
-    const fixture = await render('/login');
+  it('solo en entrada: la nieve se va al navegar a una pantalla de trabajo', async () => {
+    const fixture = await render('/login', DURING, ENTRY_ONLY);
     expect(query(fixture, 'yep-navidad-snow')).toBeTruthy();
     await TestBed.inject(Router).navigateByUrl('/businesses');
     fixture.detectChanges();
