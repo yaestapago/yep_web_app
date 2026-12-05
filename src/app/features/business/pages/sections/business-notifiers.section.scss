@@ -6,10 +6,9 @@
   gap: var(--space-2);
 }
 
+// La fila del video ya es su propia tarjeta: sin caja extra alrededor.
 .notifiers-video:not([hidden]) {
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
+  display: block;
 }
 
 /* ---------- Resumen: 4 KPI sobre el fondo, sin tarjeta contenedora ---------- */

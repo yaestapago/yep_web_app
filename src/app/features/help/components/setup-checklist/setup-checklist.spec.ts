@@ -220,7 +220,7 @@ describe('SetupChecklist', () => {
     data({ ...completedData(), events: [] });
     await renderResult();
 
-    expect(explainerButton().textContent?.trim()).toBe('Ya lo vi');
+    expect(explainerButton().textContent).toContain('Ya lo vi');
     expect(explainerButton().getAttribute('aria-expanded')).toBe('true');
     explainerButton().click();
     render();
@@ -232,7 +232,7 @@ describe('SetupChecklist', () => {
 
     fixture.destroy();
     mount();
-    expect(explainerButton().textContent?.trim()).toBe('Ver video');
+    expect(explainerButton().textContent).toContain('Ver video');
     expect(explainerButton().getAttribute('aria-expanded')).toBe('false');
     explainerButton().click();
     render();
@@ -246,7 +246,7 @@ describe('SetupChecklist', () => {
     render();
     data();
     await renderResult();
-    expect(explainerButton().textContent?.trim()).toBe('Ya lo vi');
+    expect(explainerButton().textContent).toContain('Ya lo vi');
   });
 
   it('ofrece el video del notificador cuando está disponible y lo oculta si falla', async () => {

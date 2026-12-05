@@ -28,7 +28,8 @@
             class="setup__explainer"
             data-cy="setup-explainer"
             [video]="explainer"
-            label="Cómo funciona YEP · 50 s"
+            label="Así funciona YEP"
+            duration="0:52"
             [expanded]="explainerExpanded()"
             [closeLabel]="explainerSeen() ? 'Cerrar video' : 'Ya lo vi'"
             (expandedChange)="setExplainerExpanded($event)"
@@ -100,7 +101,9 @@
                     <app-help-video-disclosure
                       class="step-video"
                       [video]="emailNotifierVideo"
-                      label="Notificador de correo"
+                      label="Cómo se configura el notificador de correo"
+                      playLabel="Mira el paso a paso"
+                      duration="1:27"
                       [waitForMedia]="true"
                     />
                   }

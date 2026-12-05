@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, model, signal } from '@angular/core';
-import { LucidePlay } from '@lucide/angular';
+import { LucidePlay, LucideX } from '@lucide/angular';
 
-import { Button, IconTile } from '../../../../shared/ui';
 import { HelpVideo } from '../help-video/help-video';
 
 let nextVideoId = 0;
 
 @Component({
   selector: 'app-help-video-disclosure',
-  imports: [Button, HelpVideo, IconTile, LucidePlay],
+  imports: [HelpVideo, LucidePlay, LucideX],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[hidden]': 'unavailable() || (waitForMedia() && !available())',
@@ -21,6 +20,8 @@ export class HelpVideoDisclosure {
   readonly label = input.required<string>();
   readonly playLabel = input('Ver video');
   readonly closeLabel = input('Cerrar video');
+  /** Duración visible junto a la acción, p. ej. «1:27». */
+  readonly duration = input<string | undefined>(undefined);
   readonly waitForMedia = input(false);
   readonly expanded = model(false);
 
