@@ -208,10 +208,7 @@
                     (clicked)="openEdit(row.notifier)"
                   />
 
-                  <yep-menu
-                    label="Más acciones"
-                    [disabled]="actingId() === row.notifier.id"
-                  >
+                  <yep-menu label="Más acciones" [disabled]="actingId() === row.notifier.id">
                     @if (
                       usesPairing(row.notifier) &&
                       row.notifier.active &&
@@ -277,6 +274,12 @@
               [notifier]="row.notifier"
               [canManage]="canManage()"
               (updated)="onSmsRelayUpdated($event)"
+            />
+            <!-- Aviso por WhatsApp cuando el celular se desconecta. -->
+            <app-notifier-offline-alert
+              [notifier]="row.notifier"
+              [canManage]="canManage()"
+              (updated)="onOfflineAlertUpdated($event)"
             />
           } @else {
             <yep-description-list [columns]="2">

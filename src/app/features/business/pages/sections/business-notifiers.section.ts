@@ -61,6 +61,7 @@ import { Toggle } from '../../../../shared/ui/toggle/toggle';
 import { NotifierDiagnosticsModal } from './notifier-diagnostics-modal';
 import { NotifierRuntimeConfigModal } from './notifier-runtime-config-modal';
 import { NotifierDeviceDiagnostics } from '../../../notifiers/components/notifier-device-diagnostics/notifier-device-diagnostics';
+import { NotifierOfflineAlert } from '../../../notifiers/components/notifier-offline-alert/notifier-offline-alert';
 import { NotifierSmsRelay } from '../../../notifiers/components/notifier-sms-relay/notifier-sms-relay';
 import type { BankAccount } from '../../../../shared/models/bank-account.models';
 import type { BankPickerEntry } from '../../../../shared/models/bank.models';
@@ -159,6 +160,7 @@ const EMAIL_PROVIDER_LABELS: Record<string, string> = {
     NotifierDiagnosticsModal,
     NotifierRuntimeConfigModal,
     NotifierDeviceDiagnostics,
+    NotifierOfflineAlert,
     NotifierSmsRelay,
     LucideActivity,
     LucideCirclePlay,
@@ -332,7 +334,9 @@ export class BusinessNotifiersSection implements OnInit {
     );
     return Array.from(
       new Set(
-        bankIds.flatMap((bankId) => filterSenders(this.banksByCode().get(bankId)?.email?.senderPatterns)),
+        bankIds.flatMap((bankId) =>
+          filterSenders(this.banksByCode().get(bankId)?.email?.senderPatterns),
+        ),
       ),
     );
   });
@@ -593,6 +597,19 @@ export class BusinessNotifiersSection implements OnInit {
     this.diagnosticsNotifierId.set(null);
   }
 
+  /** Se guardó el aviso por WhatsApp de desconexión: actualiza la tarjeta. */
+  onOfflineAlertUpdated(updated: Notifier): void {
+    this.notifiers.update((notifiers) =>
+      notifiers.map((current) => (current.id === updated.id ? updated : current)),
+    );
+    this.error.set('');
+    this.success.set(
+      updated.offlineAlert?.enabled
+        ? 'Listo. Te avisaremos por WhatsApp si este celular se desconecta.'
+        : 'Aviso por WhatsApp desactivado.',
+    );
+  }
+
   /** Se activó/desactivó el respaldo por SMS: actualiza la tarjeta. */
   onSmsRelayUpdated(updated: Notifier): void {
     this.notifiers.update((notifiers) =>
@@ -611,7 +628,9 @@ export class BusinessNotifiersSection implements OnInit {
     this.notifiers.update((notifiers) =>
       notifiers.map((current) => (current.id === updated.id ? updated : current)),
     );
-    this.success.set('Guardado. El cambio se aplicará la próxima vez que los dispositivos envíen una señal.');
+    this.success.set(
+      'Guardado. El cambio se aplicará la próxima vez que los dispositivos envíen una señal.',
+    );
     this.now.set(Date.now());
     this.closeConfig();
   }
@@ -854,11 +873,7 @@ export class BusinessNotifiersSection implements OnInit {
     return this.notifierEmailSenderPatterns(notifier).join('\n');
   }
 
-  copyNotifierEmail(
-    value: string | undefined,
-    notifierId: string,
-    field: string,
-  ): void {
+  copyNotifierEmail(value: string | undefined, notifierId: string, field: string): void {
     if (!value) return;
     const key = `${notifierId}:${field}`;
     void navigator.clipboard?.writeText(value).then(() => {
