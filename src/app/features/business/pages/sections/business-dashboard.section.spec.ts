@@ -112,7 +112,10 @@ describe('BusinessDashboardSection — eventos "Por revisar"', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthSessionService, useValue: session },
-        { provide: SourceEventsApiService, useValue: { list, get: vi.fn() } },
+        {
+          provide: SourceEventsApiService,
+          useValue: { list, get: vi.fn(), approvers: vi.fn(() => of({ approvers: [] })) },
+        },
         {
           provide: SourceEventsStreamService,
           useValue: {

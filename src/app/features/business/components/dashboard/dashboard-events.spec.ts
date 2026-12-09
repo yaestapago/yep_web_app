@@ -5,7 +5,7 @@ import type { SourceEvent } from '../../../../shared/models/source-event.models'
 import { AuthSessionService } from '../../../../core/services/auth-session.service';
 import { AssistantChatService } from '../../../assistant/services/assistant-chat.service';
 import { TtsPlaybackService } from '../../../source-events/services/tts-playback.service';
-import { DashboardEventsPanel } from './dashboard-events';
+import { DashboardEventsPanel, dayBoundary, parseAmountInput } from './dashboard-events';
 
 function sourceEvent(overrides: Partial<SourceEvent> & Pick<SourceEvent, 'id'>): SourceEvent {
   return {
@@ -451,5 +451,155 @@ describe('DashboardEventsPanel — filtro de estado "Por revisar"', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nada por revisar');
+  });
+});
+
+describe('DashboardEventsPanel — monto, fechas y aprobación', () => {
+  function create(events: SourceEvent[] = []): ComponentFixture<DashboardEventsPanel> {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TtsPlaybackService, useValue: { enabled: signal(false), setEnabled: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardEventsPanel);
+    fixture.componentRef.setInput('events', events);
+    fixture.componentRef.setInput('approvers', [{ id: 'user-ana', name: 'Ana Ruiz' }]);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function header(
+    fixture: ComponentFixture<DashboardEventsPanel>,
+    label: string,
+  ): HTMLButtonElement {
+    const buttons = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('th .sort-button'),
+    );
+    const found = buttons.find((button) => button.textContent?.trim() === label);
+    if (!found) throw new Error(`No hay encabezado ${label}`);
+    return found;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('parseAmountInput deja solo dígitos y dayBoundary usa la hora de Colombia', () => {
+    expect(parseAmountInput('$ 50.000')).toBe(50000);
+    expect(parseAmountInput('')).toBeUndefined();
+    expect(dayBoundary('2026-12-08', 'start')).toBe('2026-12-08T05:00:00.000Z');
+    expect(dayBoundary('2026-12-08', 'end')).toBe('2026-12-09T04:59:59.999Z');
+    expect(dayBoundary('08/12/2026', 'start')).toBeUndefined();
+  });
+
+  it('el clic en "Monto" ordena de mayor a menor, luego de menor a mayor y vuelve a recientes', () => {
+    vi.useFakeTimers();
+    const fixture = create([sourceEvent({ id: 'evt-1' })]);
+    const panel = fixture.componentInstance;
+    const filtersChange = vi.fn();
+    panel.filtersChange.subscribe(filtersChange);
+
+    header(fixture, 'Monto').click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    expect(filtersChange.mock.calls.at(-1)?.[0].sort).toBe('amount_desc');
+    expect(header(fixture, 'Monto').closest('th')?.getAttribute('aria-sort')).toBe('descending');
+
+    header(fixture, 'Monto').click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    expect(filtersChange.mock.calls.at(-1)?.[0].sort).toBe('amount_asc');
+
+    header(fixture, 'Monto').click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    expect(filtersChange.mock.calls.at(-1)?.[0].sort).toBeUndefined();
+  });
+
+  it('manda el rango de monto y de fechas al servidor', () => {
+    vi.useFakeTimers();
+    const fixture = create();
+    const panel = fixture.componentInstance;
+    const filtersChange = vi.fn();
+    panel.filtersChange.subscribe(filtersChange);
+
+    panel.onAmountInput('min', '20000');
+    panel.onAmountInput('max', '$ 150.000');
+    panel.dateFrom.set('2026-12-01');
+    panel.dateTo.set('2026-12-08');
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+
+    expect(panel.minAmountText()).toBe('20.000');
+    expect(filtersChange.mock.calls.at(-1)?.[0]).toMatchObject({
+      minAmount: 20000,
+      maxAmount: 150000,
+      from: '2026-12-01T05:00:00.000Z',
+      to: '2026-12-09T04:59:59.999Z',
+    });
+    expect(panel.moreFiltersCount()).toBe(2);
+  });
+
+  it('no aplica un rango de monto al revés y lo avisa', () => {
+    const fixture = create();
+    const panel = fixture.componentInstance;
+    panel.showMoreFilters.set(true);
+    panel.onAmountInput('min', '90000');
+    panel.onAmountInput('max', '10000');
+    fixture.detectChanges();
+
+    expect(panel.amountRangeInvalid()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'El "desde" es mayor que el "hasta".',
+    );
+  });
+
+  it('"Aprobado por" implica aprobados; "Sin aprobar" quita el aprobador', () => {
+    vi.useFakeTimers();
+    const fixture = create();
+    const panel = fixture.componentInstance;
+    const filtersChange = vi.fn();
+    panel.filtersChange.subscribe(filtersChange);
+
+    panel.onApproverChange('user-ana');
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    expect(panel.approvalFilter()).toBe('approved');
+    expect(filtersChange.mock.calls.at(-1)?.[0]).toMatchObject({
+      approval: 'approved',
+      approvedBy: 'user-ana',
+    });
+
+    panel.onApprovalChange('not_approved');
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    expect(panel.approverFilter()).toBe('');
+    expect(filtersChange.mock.calls.at(-1)?.[0]).toMatchObject({ approval: 'not_approved' });
+    expect(filtersChange.mock.calls.at(-1)?.[0].approvedBy).toBeUndefined();
+
+    panel.clearMoreFilters();
+    expect(panel.moreFiltersCount()).toBe(0);
+  });
+
+  it('muestra en la fila quién aprobó el pago', () => {
+    const fixture = create([
+      sourceEvent({
+        id: 'evt-1',
+        linkedTransactionId: 'tx-1',
+        approval: {
+          decision: 'confirmed',
+          byUserId: 'user-ana',
+          byUserName: 'Ana Ruiz',
+          at: '2026-12-08T20:00:00.000Z',
+        },
+      }),
+      sourceEvent({ id: 'evt-2', linkedTransactionId: 'tx-2' }),
+    ]);
+
+    const rowsList = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tr.event'),
+    );
+    expect(rowsList[0].textContent).toContain('Aprobado por Ana Ruiz');
+    expect(rowsList[1].textContent).not.toContain('Aprobado por');
   });
 });

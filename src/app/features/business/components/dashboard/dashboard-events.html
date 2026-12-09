@@ -70,7 +70,106 @@
         (ngModelChange)="bankFilter.set($any($event) || '')"
       />
     }
+    <button
+      type="button"
+      class="more-filters-toggle"
+      [class.more-filters-toggle--active]="showMoreFilters() || moreFiltersCount() > 0"
+      [attr.aria-expanded]="showMoreFilters()"
+      aria-controls="events-more-filters"
+      (click)="showMoreFilters.set(!showMoreFilters())"
+    >
+      <svg lucideListFilter aria-hidden="true"></svg>
+      Más filtros
+      @if (moreFiltersCount() > 0) {
+        <span class="more-filters-toggle__count">{{ moreFiltersCount() }}</span>
+      }
+    </button>
   </div>
+
+  @if (showMoreFilters()) {
+    <div id="events-more-filters" class="more-filters" role="group" aria-label="Más filtros">
+      <fieldset class="more-filters__group">
+        <legend class="more-filters__legend">Monto</legend>
+        <div class="more-filters__pair">
+          <input
+            class="control"
+            inputmode="numeric"
+            placeholder="Desde $"
+            aria-label="Monto desde"
+            [value]="minAmountText()"
+            (input)="onAmountInput('min', $any($event.target).value)"
+          />
+          <input
+            class="control"
+            inputmode="numeric"
+            placeholder="Hasta $"
+            aria-label="Monto hasta"
+            [value]="maxAmountText()"
+            (input)="onAmountInput('max', $any($event.target).value)"
+          />
+        </div>
+        @if (amountRangeInvalid()) {
+          <p class="more-filters__error" role="alert">El "desde" es mayor que el "hasta".</p>
+        }
+      </fieldset>
+
+      <fieldset class="more-filters__group">
+        <legend class="more-filters__legend">Fecha</legend>
+        <div class="more-filters__pair">
+          <input
+            class="control"
+            type="date"
+            aria-label="Fecha desde"
+            [value]="dateFrom()"
+            [attr.max]="dateTo() || null"
+            (change)="dateFrom.set($any($event.target).value)"
+          />
+          <input
+            class="control"
+            type="date"
+            aria-label="Fecha hasta"
+            [value]="dateTo()"
+            [attr.min]="dateFrom() || null"
+            (change)="dateTo.set($any($event.target).value)"
+          />
+        </div>
+        @if (dateRangeInvalid()) {
+          <p class="more-filters__error" role="alert">
+            La fecha "desde" es posterior a la "hasta".
+          </p>
+        }
+      </fieldset>
+
+      <fieldset class="more-filters__group">
+        <legend class="more-filters__legend">Aprobación</legend>
+        <div class="more-filters__pair">
+          <yep-select
+            class="filter-select"
+            placeholder="Aprobación"
+            [options]="approvalOptions"
+            [ngModel]="approvalFilter()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onApprovalChange($any($event) || '')"
+          />
+          <yep-select
+            class="filter-select"
+            placeholder="Aprobado por"
+            [options]="approverSelectOptions()"
+            [disabled]="approvalFilter() === 'not_approved'"
+            [ngModel]="approverFilter()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onApproverChange($any($event) || '')"
+          />
+        </div>
+      </fieldset>
+
+      @if (moreFiltersCount() > 0) {
+        <button type="button" class="more-filters__clear" (click)="clearMoreFilters()">
+          Quitar filtros
+        </button>
+      }
+    </div>
+  }
 
   <div
     class="events-body"
@@ -93,7 +192,11 @@
         <yep-state
           kind="empty"
           title="Sin eventos"
-          description="No hay reportes de ingreso que coincidan con los filtros."
+          [description]="
+            moreFiltersCount() > 0
+              ? 'No hay reportes de ingreso con estos filtros. Prueba quitando alguno.'
+              : 'No hay reportes de ingreso que coincidan con los filtros.'
+          "
         >
           <app-ask-zaira
             slot="action"
@@ -114,8 +217,49 @@
               <!-- TEMPORAL: columna "Estado" oculta; confundía a quienes usan el
                    panel solo como notificación. Restaurar junto con su <td>. -->
               <!-- <th scope="col">Estado</th> -->
-              <th scope="col" class="num">Monto</th>
-              <th scope="col" class="num">Hora</th>
+              <th scope="col" class="num" [attr.aria-sort]="amountAriaSort()">
+                <button
+                  type="button"
+                  class="sort-button"
+                  [class.sort-button--active]="sort() !== 'recent'"
+                  [title]="
+                    sort() === 'amount_desc'
+                      ? 'De mayor a menor. Toca para ver de menor a mayor'
+                      : sort() === 'amount_asc'
+                        ? 'De menor a mayor. Toca para volver a los más recientes'
+                        : 'Ordenar por monto'
+                  "
+                  (click)="toggleAmountSort()"
+                >
+                  Monto
+                  @switch (sort()) {
+                    @case ('amount_desc') {
+                      <svg lucideArrowDown aria-hidden="true"></svg>
+                    }
+                    @case ('amount_asc') {
+                      <svg lucideArrowUp aria-hidden="true"></svg>
+                    }
+                    @default {
+                      <svg lucideArrowUpDown aria-hidden="true"></svg>
+                    }
+                  }
+                </button>
+              </th>
+              <th
+                scope="col"
+                class="num"
+                [attr.aria-sort]="sort() === 'recent' ? 'descending' : 'none'"
+              >
+                <button
+                  type="button"
+                  class="sort-button"
+                  [class.sort-button--active]="sort() === 'recent'"
+                  title="Más recientes primero"
+                  (click)="sortByRecent()"
+                >
+                  Hora
+                </button>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -185,7 +329,17 @@
                   @if (event.normalized?.senderName) {
                     <span class="event__payer">{{ event.normalized?.senderName }}</span>
                   }
-                  <span class="event__desc" [title]="description(event)">{{ description(event) }}</span>
+                  <span class="event__desc" [title]="description(event)">{{
+                    description(event)
+                  }}</span>
+                  @if (approvalLabel(event); as approval) {
+                    <yep-status-chip
+                      class="event__approval"
+                      size="sm"
+                      [tone]="approvalTone(event)"
+                      [label]="approval"
+                    />
+                  }
                   @if (accountName(event) || event.normalized?.reference) {
                     <span class="event__source">
                       @if (accountName(event)) {
