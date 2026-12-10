@@ -12,7 +12,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
+  LucideArrowDown,
+  LucideArrowUp,
+  LucideArrowUpDown,
   LucideBell,
+  LucideListFilter,
   LucideLoaderCircle,
   LucideMail,
   LucideMonitor,
@@ -27,7 +31,10 @@ import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
 import type { BankAccount } from '../../../../shared/models/bank-account.models';
 import type {
   SourceEvent,
+  SourceEventApprovalFilter,
+  SourceEventApprover,
   SourceEventFilters,
+  SourceEventSort,
   SourceEventStatus,
   SourceEventType,
 } from '../../../../shared/models/source-event.models';
@@ -86,6 +93,31 @@ const SOURCE_OPTIONS: SelectOption[] = [
   { id: 'EMAIL_GMAIL', label: 'Correos' },
 ];
 
+const APPROVAL_OPTIONS: SelectOption[] = [
+  { id: '', label: 'Aprobados y sin aprobar' },
+  { id: 'approved', label: 'Aprobados' },
+  { id: 'not_approved', label: 'Sin aprobar' },
+];
+
+/** Bogotá no tiene horario de verano: el día local va de 00:00 a 23:59 en -05:00. */
+const BOGOTA_OFFSET = '-05:00';
+
+/** Monto escrito por el usuario ("$ 50.000", "50000") → número, o undefined si no hay. */
+export function parseAmountInput(value: string): number | undefined {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return undefined;
+  const amount = Number(digits);
+  return Number.isFinite(amount) ? amount : undefined;
+}
+
+/** Día "AAAA-MM-DD" (hora Colombia) → instante ISO del inicio o del fin de ese día. */
+export function dayBoundary(day: string, edge: 'start' | 'end'): string | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
+  const time = edge === 'start' ? '00:00:00.000' : '23:59:59.999';
+  const date = new Date(`${day}T${time}${BOGOTA_OFFSET}`);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 const SOURCE_PHRASES: Record<SourceEventType, string> = {
   WHATSAPP_INBOUND: 'Llegó un mensaje de WhatsApp con un posible comprobante',
   OCR_UPLOAD: 'Se subió un comprobante para lectura automática',
@@ -110,7 +142,11 @@ const SOURCE_PHRASES: Record<SourceEventType, string> = {
     CurrencyPipe,
     DatePipe,
     FormsModule,
+    LucideArrowDown,
+    LucideArrowUp,
+    LucideArrowUpDown,
     LucideBell,
+    LucideListFilter,
     LucideLoaderCircle,
     LucideMail,
     LucideMonitor,
@@ -169,6 +205,8 @@ export class DashboardEventsPanel {
    * estado para que no pasen desapercibidos.
    */
   readonly reviewCount = defineInput(0);
+  /** Personas que han aprobado pagos: opciones del filtro "Aprobado por". */
+  readonly approvers = defineInput<SourceEventApprover[]>([]);
 
   /** Emite el id del evento que el usuario marcó como leído (al abrirlo). */
   readonly view = output<SourceEvent>();
@@ -183,6 +221,48 @@ export class DashboardEventsPanel {
   readonly bankFilter = signal<string>('');
   /** Filtro de estado: todos los estados de ingreso o solo "Por revisar". */
   readonly statusFilter = signal<'' | 'needs_review'>('');
+
+  // --- "Más filtros": monto, fechas y aprobación -----------------------------
+  readonly showMoreFilters = signal(false);
+  /** Lo que el usuario escribe en los campos de monto (se limpia a dígitos). */
+  readonly minAmountText = signal('');
+  readonly maxAmountText = signal('');
+  /** Días "AAAA-MM-DD" (hora Colombia) del rango de fechas. */
+  readonly dateFrom = signal('');
+  readonly dateTo = signal('');
+  readonly approvalFilter = signal<'' | SourceEventApprovalFilter>('');
+  readonly approverFilter = signal('');
+  /** Orden de la lista: recientes primero (por defecto) o por monto. */
+  readonly sort = signal<SourceEventSort>('recent');
+
+  readonly approvalOptions = APPROVAL_OPTIONS;
+
+  readonly approverSelectOptions = computed<SelectOption[]>(() => [
+    { id: '', label: 'Cualquier persona' },
+    ...this.approvers().map((approver) => ({ id: approver.id, label: approver.name })),
+  ]);
+
+  /** Cuántos de "Más filtros" están puestos (número en el botón). */
+  readonly moreFiltersCount = computed(
+    () =>
+      [
+        this.minAmountText() || this.maxAmountText(),
+        this.dateFrom() || this.dateTo(),
+        this.approvalFilter(),
+        this.approverFilter(),
+      ].filter(Boolean).length,
+  );
+
+  /** El rango de monto está al revés (desde > hasta): se avisa y no se aplica. */
+  readonly amountRangeInvalid = computed(() => {
+    const min = parseAmountInput(this.minAmountText());
+    const max = parseAmountInput(this.maxAmountText());
+    return min !== undefined && max !== undefined && min > max;
+  });
+
+  readonly dateRangeInvalid = computed(
+    () => !!this.dateFrom() && !!this.dateTo() && this.dateFrom() > this.dateTo(),
+  );
 
   readonly typeOptions = SOURCE_OPTIONS;
 
@@ -211,6 +291,22 @@ export class DashboardEventsPanel {
     status: (this.statusFilter() || undefined) as SourceEventStatus | undefined,
     bankId: this.bankFilter() || undefined,
     q: this.search().trim() || undefined,
+    ...(this.amountRangeInvalid()
+      ? {}
+      : {
+          minAmount: parseAmountInput(this.minAmountText()),
+          maxAmount: parseAmountInput(this.maxAmountText()),
+        }),
+    ...(this.dateRangeInvalid()
+      ? {}
+      : {
+          from: dayBoundary(this.dateFrom(), 'start'),
+          to: dayBoundary(this.dateTo(), 'end'),
+        }),
+    // "Aprobado por X" ya implica aprobado.
+    approval: this.approverFilter() ? 'approved' : this.approvalFilter() || undefined,
+    approvedBy: this.approverFilter() || undefined,
+    sort: this.sort() === 'recent' ? undefined : this.sort(),
   }));
 
   /**
@@ -291,6 +387,7 @@ export class DashboardEventsPanel {
       this.typeFilter();
       this.bankFilter();
       this.statusFilter();
+      this.filterValue();
       this.page.set(1);
     });
 
@@ -304,6 +401,69 @@ export class DashboardEventsPanel {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((filters) => this.filtersChange.emit(filters));
+  }
+
+  /** Clic en "Monto": mayor a menor → menor a mayor → vuelve a recientes. */
+  toggleAmountSort(): void {
+    const next: Record<SourceEventSort, SourceEventSort> = {
+      recent: 'amount_desc',
+      amount_desc: 'amount_asc',
+      amount_asc: 'recent',
+    };
+    this.sort.update((current) => next[current]);
+  }
+
+  /** Clic en "Hora": vuelve al orden normal (más recientes primero). */
+  sortByRecent(): void {
+    this.sort.set('recent');
+  }
+
+  /** `aria-sort` de la columna Monto. */
+  amountAriaSort(): 'ascending' | 'descending' | 'none' {
+    const sort = this.sort();
+    return sort === 'amount_asc' ? 'ascending' : sort === 'amount_desc' ? 'descending' : 'none';
+  }
+
+  /** Solo deja dígitos y muestra el monto con punto de miles mientras se escribe. */
+  onAmountInput(target: 'min' | 'max', raw: string): void {
+    const amount = parseAmountInput(raw);
+    const text = amount === undefined ? '' : amount.toLocaleString('es-CO');
+    (target === 'min' ? this.minAmountText : this.maxAmountText).set(text);
+  }
+
+  /** Al escoger un aprobador, el estado pasa a "Aprobados" (es lo único que tiene sentido). */
+  onApproverChange(id: string): void {
+    this.approverFilter.set(id);
+    if (id) this.approvalFilter.set('approved');
+  }
+
+  onApprovalChange(value: string): void {
+    const approval = value === 'approved' || value === 'not_approved' ? value : '';
+    this.approvalFilter.set(approval);
+    // "Sin aprobar" no puede tener aprobador.
+    if (approval !== 'approved') this.approverFilter.set('');
+  }
+
+  clearMoreFilters(): void {
+    this.minAmountText.set('');
+    this.maxAmountText.set('');
+    this.dateFrom.set('');
+    this.dateTo.set('');
+    this.approvalFilter.set('');
+    this.approverFilter.set('');
+  }
+
+  /** Texto corto de la aprobación del pago para la fila ("Aprobado por Ana Ruiz"). */
+  approvalLabel(event: SourceEvent): string {
+    const approval = this.groupOf(event).find((sibling) => sibling.approval)?.approval;
+    if (!approval) return '';
+    const who = approval.byUserName?.trim() || 'alguien del equipo';
+    return approval.decision === 'confirmed' ? `Aprobado por ${who}` : `Rechazado por ${who}`;
+  }
+
+  approvalTone(event: SourceEvent): 'success' | 'error' {
+    const approval = this.groupOf(event).find((sibling) => sibling.approval)?.approval;
+    return approval?.decision === 'rejected' ? 'error' : 'success';
   }
 
   /** Enciende/apaga la voz. Debe correr en el gesto del click (desbloquea autoplay). */

@@ -9,6 +9,7 @@ import {
   NotifierDiagnosticsResponse,
   NotifierResponse,
   NotifiersResponse,
+  SetOfflineAlertRequest,
   SetSmsRelayRequest,
   UpdateNotifierRequest,
 } from '../../../shared/models/notifier.models';
@@ -51,6 +52,21 @@ export class NotifiersApiService {
   }
 
   /** Respaldo por SMS (solo celular, solo dueño). Activarlo exige `consentVersion`. */
+  setOfflineAlert(id: string, request: SetOfflineAlertRequest): Observable<NotifierResponse> {
+    return this.http.patch<NotifierResponse>(
+      `${this.apiUrl}/notifiers/${id}/offline-alert`,
+      request,
+    );
+  }
+
+  /** Manda un WhatsApp de prueba a los números guardados del aviso. */
+  testOfflineAlert(id: string): Observable<{ sent: number; failed: number }> {
+    return this.http.post<{ sent: number; failed: number }>(
+      `${this.apiUrl}/notifiers/${id}/offline-alert/test`,
+      {},
+    );
+  }
+
   setSmsRelay(id: string, request: SetSmsRelayRequest): Observable<NotifierResponse> {
     return this.http.patch<NotifierResponse>(`${this.apiUrl}/notifiers/${id}/sms-relay`, request);
   }
@@ -60,8 +76,6 @@ export class NotifiersApiService {
    * completa (~24 h) y los últimos reportes que mandó la app (máx. 5).
    */
   diagnostics(id: string): Observable<NotifierDiagnosticsResponse> {
-    return this.http.get<NotifierDiagnosticsResponse>(
-      `${this.apiUrl}/notifiers/${id}/diagnostics`,
-    );
+    return this.http.get<NotifierDiagnosticsResponse>(`${this.apiUrl}/notifiers/${id}/diagnostics`);
   }
 }

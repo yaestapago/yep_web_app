@@ -56,6 +56,141 @@
   min-width: 0;
 }
 
+/* "Más filtros": botón con el número de filtros puestos. */
+.more-filters-toggle {
+  align-items: center;
+  background: var(--color-input-bg);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2);
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+}
+
+.more-filters-toggle svg {
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.more-filters-toggle--active {
+  border-color: var(--color-primary);
+}
+
+.more-filters-toggle__count {
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  min-width: var(--space-5);
+  padding: 0 var(--space-2);
+  text-align: center;
+}
+
+.more-filters {
+  align-items: flex-end;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.more-filters__group {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.more-filters__legend {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+.more-filters__pair {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.more-filters__pair .control {
+  min-width: 0;
+  width: 9.5rem;
+}
+
+.more-filters__error {
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  margin: 0;
+}
+
+.more-filters__clear {
+  background: none;
+  border: 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  height: var(--control-height-md);
+  padding: 0 var(--space-2);
+  text-decoration: underline;
+}
+
+/* Encabezados ordenables (Monto / Hora). */
+.sort-button {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: var(--space-1);
+  padding: 0;
+}
+
+.sort-button svg {
+  color: var(--color-text-muted);
+  height: var(--icon-sm);
+  width: var(--icon-sm);
+}
+
+.sort-button--active,
+.sort-button--active svg {
+  color: var(--color-text-primary);
+}
+
+.event__approval {
+  align-self: flex-start;
+}
+
+@media (max-width: 560px) {
+  .more-filters {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .more-filters__group,
+  .more-filters__pair {
+    width: 100%;
+  }
+
+  .more-filters__pair .control,
+  .more-filters__pair .filter-select {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+
 /* El host de appAutoFitRows: su alto define cuántas filas caben por página. */
 .events-body {
   border-top: var(--border-width) solid var(--color-border);

@@ -1,0 +1,136 @@
+@if (visible()) {
+  <section class="offline-alert" data-testid="offline-alert">
+    <div class="offline-alert__row">
+      <div class="offline-alert__heading">
+        <div class="offline-alert__titlerow">
+          <h4 class="offline-alert__title">Avisar por WhatsApp si se desconecta</h4>
+          <yep-status-chip
+            data-testid="offline-alert-status"
+            [tone]="enabled() ? 'success' : 'neutral'"
+            [label]="enabled() ? 'Activo' : 'Desactivado'"
+          />
+        </div>
+        <p class="offline-alert__hint">
+          {{ summary() }}
+          @if (enabled() && lastAlertLabel()) {
+            <span class="offline-alert__last">Último aviso: {{ lastAlertLabel() }}.</span>
+          }
+        </p>
+      </div>
+      @if (canManage()) {
+        <yep-toggle
+          appearance="switch"
+          [pressed]="enabled() || editing()"
+          [disabled]="saving()"
+          [ariaLabel]="enabled() ? 'Desactivar aviso por WhatsApp' : 'Activar aviso por WhatsApp'"
+          [title]="enabled() ? 'Activo — toca para desactivar' : 'Toca para activar'"
+          [dataCy]="'offline-alert-toggle'"
+          (toggled)="onToggle($event)"
+        />
+      }
+    </div>
+
+    @if (canManage() && enabled() && !editing()) {
+      <div class="offline-alert__actions">
+        <yep-button variant="secondary" size="sm" (clicked)="openEditor()">Cambiar</yep-button>
+        <yep-button variant="ghost" size="sm" [loading]="testing()" (clicked)="sendTest()">
+          Enviar mensaje de prueba
+        </yep-button>
+      </div>
+    }
+
+    @if (editing()) {
+      <form class="offline-alert__form" (ngSubmit)="submit()" data-testid="offline-alert-form">
+        <div class="offline-alert__field">
+          <span class="offline-alert__label">¿A qué WhatsApp le avisamos?</span>
+          <span class="offline-alert__sublabel">
+            Puede ser el tuyo o el de quien esté pendiente del negocio. Hasta {{ maxPhones }}.
+          </span>
+          @for (phone of phones(); track $index; let i = $index) {
+            <div class="offline-alert__phone">
+              <yep-phone-input
+                class="offline-alert__phone-input"
+                [ngModel]="phone"
+                [ngModelOptions]="{ standalone: true }"
+                [validateOnInit]="false"
+                placeholder="300 123 4567"
+                (valueChange)="onPhoneChange(i, $event)"
+                (validChange)="onPhoneValid(i, $event)"
+              />
+              @if (phones().length > 1) {
+                <yep-button variant="ghost" size="sm" (clicked)="removePhone(i)">Quitar</yep-button>
+              }
+            </div>
+          }
+          @if (phones().length < maxPhones) {
+            <yep-button variant="ghost" size="sm" (clicked)="addPhone()">
+              + Agregar otro número
+            </yep-button>
+          }
+        </div>
+
+        <yep-select
+          label="Avisar cuando lleve sin conectarse"
+          [options]="minuteOptions"
+          [ngModel]="afterMinutes()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="afterMinutes.set($any($event) || '30')"
+        />
+
+        <div class="offline-alert__field">
+          <yep-checkbox
+            label="No avisar en estas horas (por ejemplo, de noche)"
+            [checked]="quietEnabled()"
+            (checkedChange)="quietEnabled.set($event)"
+          />
+          @if (quietEnabled()) {
+            <div class="offline-alert__quiet">
+              <yep-select
+                label="Desde"
+                [options]="hourOptions"
+                [ngModel]="quietStart()"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="quietStart.set($any($event) ?? '21')"
+              />
+              <yep-select
+                label="Hasta"
+                [options]="hourOptions"
+                [ngModel]="quietEnd()"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="quietEnd.set($any($event) ?? '6')"
+              />
+            </div>
+            @if (quietStart() === quietEnd()) {
+              <p class="offline-alert__error">Escoge horas distintas.</p>
+            } @else {
+              <p class="offline-alert__hint">
+                Si sigue desconectado cuando terminen, te avisamos en ese momento.
+              </p>
+            }
+          }
+        </div>
+
+        <p class="offline-alert__hint">
+          Te avisamos una sola vez por cada desconexión. Cuando vuelva a conectarse, el aviso queda
+          listo para la próxima.
+        </p>
+
+        <div class="offline-alert__actions">
+          <yep-button variant="ghost" [disabled]="saving()" (clicked)="cancel()">
+            Cancelar
+          </yep-button>
+          <yep-button type="submit" [disabled]="!canSave()" [loading]="saving()">
+            Guardar
+          </yep-button>
+        </div>
+      </form>
+    }
+
+    @if (info()) {
+      <p class="offline-alert__info" role="status">{{ info() }}</p>
+    }
+    @if (error()) {
+      <p class="offline-alert__error" role="alert">{{ error() }}</p>
+    }
+  </section>
+}

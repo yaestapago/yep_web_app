@@ -37,6 +37,7 @@ import type {
 } from '../../../../shared/models/dashboard-summary.models';
 import type {
   SourceEvent,
+  SourceEventApprover,
   SourceEventFilters,
   SourceEventQuery,
 } from '../../../../shared/models/source-event.models';
@@ -144,6 +145,11 @@ type KpiKey = 'totalAmount' | 'events' | 'received' | 'pending' | 'rejected';
  * resumen estable del negocio, independiente de lo que el usuario esté filtrando
  * en cada tabla.
  */
+/** ¿La lista está ordenada por monto? (los eventos sin monto no aparecen). */
+function isAmountSort(filters: SourceEventFilters): boolean {
+  return filters.sort === 'amount_asc' || filters.sort === 'amount_desc';
+}
+
 @Component({
   selector: 'app-business-dashboard-section',
   imports: [
@@ -294,6 +300,8 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
 
   // --- Filtros + cursor de cada tabla ---
   private readonly eventFilters = signal<SourceEventFilters>({});
+  /** Quiénes han aprobado pagos (opciones del filtro "Aprobado por"). */
+  readonly eventApprovers = signal<SourceEventApprover[]>([]);
   private readonly txFilters = signal<TransactionFilters>({});
   readonly eventsCursor = signal<string | undefined>(undefined);
   readonly txCursor = signal<string | undefined>(undefined);
@@ -377,6 +385,7 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     }
     this.loadTransactions();
     this.loadSourceEvents();
+    this.loadEventApprovers();
     this.loadSummary();
   });
 
@@ -505,10 +514,7 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     transaction: PaymentTransaction,
     filters: TransactionFilters,
   ): boolean {
-    if (
-      filters.bankId &&
-      transaction.bankId.toLowerCase() !== filters.bankId.toLowerCase()
-    ) {
+    if (filters.bankId && transaction.bankId.toLowerCase() !== filters.bankId.toLowerCase()) {
       return false;
     }
     if (filters.statuses) {
@@ -715,6 +721,27 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     ) {
       return false;
     }
+    const amount = event.normalized?.amount;
+    if (
+      filters.minAmount !== undefined ||
+      filters.maxAmount !== undefined ||
+      isAmountSort(filters)
+    ) {
+      if (typeof amount !== 'number') return false;
+      if (filters.minAmount !== undefined && amount < filters.minAmount) return false;
+      if (filters.maxAmount !== undefined && amount > filters.maxAmount) return false;
+    }
+    const createdAt = new Date(event.createdAt).getTime();
+    if (filters.from && createdAt < new Date(filters.from).getTime()) return false;
+    if (filters.to && createdAt > new Date(filters.to).getTime()) return false;
+    if (filters.approval || filters.approvedBy) {
+      const approved =
+        event.approval?.decision === 'confirmed' &&
+        (!filters.approvedBy || event.approval.byUserId === filters.approvedBy);
+      const wantApproved = (filters.approval ?? 'approved') === 'approved';
+      if (wantApproved && !approved) return false;
+      if (!wantApproved && event.approval?.decision === 'confirmed') return false;
+    }
     if (filters.q) {
       const term = filters.q.trim();
       const digits = term.replace(/\D/g, '');
@@ -773,7 +800,21 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     const index = events.findIndex((current) => current.id === event.id);
     if (index >= 0) {
       const next = [...events];
-      next[index] = event;
+      // El push en vivo no trae la aprobación (solo la trae el listado): se
+      // conserva la que ya se conocía para que la fila no la pierda.
+      next[index] = { ...event, approval: event.approval ?? events[index].approval };
+      return next;
+    }
+    const sort = this.eventFilters().sort;
+    if (sort === 'amount_asc' || sort === 'amount_desc') {
+      // Con la lista ordenada por monto, el pago nuevo entra en su lugar.
+      const amount = event.normalized?.amount ?? 0;
+      const at = events.findIndex((current) => {
+        const other = current.normalized?.amount ?? 0;
+        return sort === 'amount_asc' ? other > amount : other < amount;
+      });
+      const next = [...events];
+      next.splice(at < 0 ? next.length : at, 0, event);
       return next;
     }
     return [event, ...events];
@@ -899,6 +940,7 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     }
     this.loadTransactions();
     this.loadSourceEvents();
+    this.loadEventApprovers();
     this.loadSummary();
     this.loadNotifiers();
   }
@@ -1080,6 +1122,17 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
     }
   }
 
+  /** Opciones del filtro "Aprobado por". Falla en silencio (el filtro queda sin nombres). */
+  private loadEventApprovers(): void {
+    this.sourceEventsApi
+      .approvers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => this.eventApprovers.set(response.approvers),
+        error: () => undefined,
+      });
+  }
+
   /**
    * Recarga la ventana de "Por revisar" para el contador del chip. Falla en
    * silencio: el contador no bloquea la lista (el chip queda sin número).
@@ -1250,9 +1303,7 @@ export class BusinessDashboardSection implements OnInit, AfterViewInit, OnDestro
   onTransactionUpdated(transaction: PaymentTransaction): void {
     this.detailTarget.set(transaction);
     this.transactions.update((transactions) =>
-      transactions.map((current) =>
-        current.id === transaction.id ? transaction : current,
-      ),
+      transactions.map((current) => (current.id === transaction.id ? transaction : current)),
     );
     this.transactionEvents.notifyChanged();
   }

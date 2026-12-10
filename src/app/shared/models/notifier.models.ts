@@ -66,6 +66,30 @@ export interface NotifierSmsRelayStatus {
   consentVersion: string | null;
 }
 
+/** Minutos sin señal que se pueden escoger para el aviso de desconexión. */
+export const OFFLINE_ALERT_MINUTES = [15, 30, 60, 120, 240] as const;
+export const OFFLINE_ALERT_MAX_PHONES = 3;
+
+/** "Avisar por WhatsApp si se desconecta" (solo celular). */
+export interface NotifierOfflineAlert {
+  enabled: boolean;
+  /** Números con indicativo, solo dígitos (p. ej. 573001234567). */
+  phones: string[];
+  afterMinutes: number;
+  /** Horas de silencio (0–23, Colombia); null = avisa a cualquier hora. */
+  quietStartHour: number | null;
+  quietEndHour: number | null;
+  lastAlertAt: string | null;
+}
+
+export interface SetOfflineAlertRequest {
+  enabled: boolean;
+  phones: string[];
+  afterMinutes: number;
+  quietStartHour?: number | null;
+  quietEndHour?: number | null;
+}
+
 export interface SetSmsRelayRequest {
   enabled: boolean;
   /** Obligatorio al activar. */
@@ -241,9 +265,17 @@ export interface NotifierLatestDiagnosticReport {
 /** Cuerpo del reporte que la app manda a `POST /notifier-app/diagnostics`. Todo opcional. */
 export interface NotifierDiagnosticReportBody {
   appVersion?: string | null;
-  device?: { model?: string | null; manufacturer?: string | null; osVersion?: string | null } | null;
+  device?: {
+    model?: string | null;
+    manufacturer?: string | null;
+    osVersion?: string | null;
+  } | null;
   health?: NotifierCaptureSnapshot | null;
-  rules?: { rulesVersion?: string | null; watched?: string[] | null; pairings?: number | null } | null;
+  rules?: {
+    rulesVersion?: string | null;
+    watched?: string[] | null;
+    pairings?: number | null;
+  } | null;
   nearMisses?: Array<{
     at: string;
     packageName: string;
@@ -309,6 +341,8 @@ export interface Notifier {
    * `null` en otros tipos; ausente en respuestas de un backend anterior.
    */
   smsRelay?: NotifierSmsRelayStatus | null;
+  /** Aviso por WhatsApp si se desconecta; `null` en el de correo. */
+  offlineAlert?: NotifierOfflineAlert | null;
   lastSeenAt?: string;
   lastLoginAt?: string;
   isOnline: boolean;

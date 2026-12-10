@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import {
   IngestSourceEventRequest,
   SourceEvent,
+  SourceEventApprover,
   SourceEventResponse,
   SourceEventQuery,
   SourceEventsResponse,
@@ -20,6 +21,13 @@ export class SourceEventsApiService {
     return this.http.get<SourceEventsResponse>(`${this.apiUrl}/source-events`, {
       params: this.toParams(query),
     });
+  }
+
+  /** Personas del negocio que han aprobado pagos (filtro "Aprobado por"). */
+  approvers(): Observable<{ approvers: SourceEventApprover[] }> {
+    return this.http.get<{ approvers: SourceEventApprover[] }>(
+      `${this.apiUrl}/source-events/approvers`,
+    );
   }
 
   get(id: string): Observable<SourceEventResponse> {

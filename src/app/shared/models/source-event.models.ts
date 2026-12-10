@@ -57,6 +57,29 @@ export interface SourceEventReceipt {
   transactionId?: string;
 }
 
+/**
+ * Aprobación (o rechazo) manual del pago, tomada de la transacción enlazada:
+ * quién del negocio lo confirmó y cuándo. Solo viene en el listado.
+ */
+export interface SourceEventApproval {
+  decision: 'confirmed' | 'rejected';
+  byUserId: string;
+  byUserName?: string;
+  at: string;
+}
+
+/** Persona del negocio que ha aprobado pagos (opciones del filtro "Aprobado por"). */
+export interface SourceEventApprover {
+  id: string;
+  name: string;
+}
+
+/** Orden del listado de eventos. */
+export type SourceEventSort = 'recent' | 'amount_asc' | 'amount_desc';
+
+/** Filtro de aprobación manual del pago enlazado. */
+export type SourceEventApprovalFilter = 'approved' | 'not_approved';
+
 export interface SourceEvent {
   id: string;
   accountId: string;
@@ -93,6 +116,8 @@ export interface SourceEvent {
    */
   transport?: 'sms';
   receipt?: SourceEventReceipt;
+  /** Aprobación manual del pago enlazado (solo en el listado). */
+  approval?: SourceEventApproval;
   processedAt?: string;
   error?: string;
   expiresAt?: string | null;
@@ -123,12 +148,33 @@ export interface SourceEventQuery {
   to?: string;
   /** Búsqueda por referencia/ID (prefijo). */
   q?: string;
+  /** Rango de monto (inclusive) sobre `normalized.amount`. */
+  minAmount?: number;
+  maxAmount?: number;
+  /** Aprobado / sin aprobar (aprobación manual del pago enlazado). */
+  approval?: SourceEventApprovalFilter;
+  /** Solo pagos aprobados por este usuario. */
+  approvedBy?: string;
+  /** Orden: recientes (por defecto) o por monto. */
+  sort?: SourceEventSort;
 }
 
 /** Filtros aplicables a la lista de eventos (sin paginación). */
 export type SourceEventFilters = Pick<
   SourceEventQuery,
-  'sourceType' | 'sourceTypes' | 'status' | 'statuses' | 'bankId' | 'from' | 'to' | 'q'
+  | 'sourceType'
+  | 'sourceTypes'
+  | 'status'
+  | 'statuses'
+  | 'bankId'
+  | 'from'
+  | 'to'
+  | 'q'
+  | 'minAmount'
+  | 'maxAmount'
+  | 'approval'
+  | 'approvedBy'
+  | 'sort'
 >;
 
 export interface IngestSourceEventRequest {
